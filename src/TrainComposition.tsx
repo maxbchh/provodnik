@@ -108,7 +108,7 @@ export default function TrainComposition({currentUserId,isLnp,conductorId,conduc
       setPracticeAssignments((ar.data||[]) as PracticeAssignment[]);
       const today=todayLocal();
       const defaultDay=nextDays.find(d=>d.practice_date===today) || (isLnp?nextDays.find(d=>d.practice_date>=today):undefined);
-      setSelectedPracticeDayId(previous=>previous&&nextDays.some(d=>d.id===previous)?previous:(defaultDay?.id||''));
+      setSelectedPracticeDayId(previous=>previous&&nextDays.some(d=>d.id===previous&&d.practice_date>=today)?previous:(defaultDay?.id||''));
       const linked=((cr.data||[]) as Composition[]).find((item:Composition)=>item.practice_day_id===(defaultDay?.id||''));
       if(linked){setSelectedComposition(previous=>previous&&((cr.data||[]) as Composition[]).some(x=>x.id===previous&&x.practice_day_id===defaultDay?.id)?previous:linked.id);setCompositionTitle(linked.title);}
       else if(!defaultDay){setSelectedComposition('');}
