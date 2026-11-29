@@ -225,7 +225,7 @@ export default function TrainComposition({currentUserId,isLnp,conductorId,conduc
       await ensureSeats(data.id);
       setWagons(previous=>[...previous.filter(x=>x.id!==data.id),data as Wagon]);
       setSeats(previous=>[...previous.filter(x=>x.wagon_id!==data.id),...ALL_SEATS.map(seat_no=>({wagon_id:data.id,seat_no,occupied:false,updated_at:new Date().toISOString()}))]);
-      setWagonNumber('');setWagonInventory('');setWagonCondition('эксплуатируется');
+      setWagonNumber('');setWagonInventory('');
       setNotice('Вагон добавлен: 43 места готовы');
     }catch(e2){
       await supabase.from('train_wagons').delete().eq('id',data.id);
