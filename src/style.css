@@ -1291,3 +1291,21 @@ input[type=file]{padding:9px;background:#fbfcfe}
 .train-wagon-layout.train-wagon-horizontal:not(.is-flipped)>.train-wagon-rotated{
   transform:translate(-50%,-50%) rotate(90deg) !important;
 }
+
+
+/* Keep every label readable after the wagon body turns into portrait orientation. */
+.train-wagon-horizontal .train-seat-number,
+.train-wagon-horizontal .train-window-number,
+.train-wagon-horizontal .train-conductor-label-text{
+  display:inline-block;
+  transform:rotate(-90deg);
+  transform-origin:center;
+  white-space:nowrap;
+}
+.train-wagon-horizontal.is-flipped .train-seat-number,
+.train-wagon-horizontal.is-flipped .train-window-number,
+.train-wagon-horizontal.is-flipped .train-conductor-label-text{
+  transform:rotate(90deg);
+}
+.train-wagon-horizontal .train-conductor-symbol{transform:rotate(-90deg)}
+.train-wagon-horizontal.is-flipped .train-conductor-symbol{transform:rotate(90deg)}
