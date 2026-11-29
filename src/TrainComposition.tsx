@@ -194,7 +194,7 @@ export default function TrainComposition({ currentUserId, isLnp, conductorId, co
     {isLnp && <section className="panel train-tools">
       <div className="form-grid"><label>Название состава<input value={compositionTitle} onChange={event => setCompositionTitle(event.target.value)} placeholder="Например, Поезд № 1"/></label>
         <label>Текущий состав<select value={selectedComposition} onChange={event => setSelectedComposition(event.target.value)}><option value="">Не выбран</option>{compositions.map(item => <option key={item.id} value={item.id}>{item.title}</option>)}</select></label>
-        {!compositions.length && <button type="button" className="primary" disabled={saving} onClick={() => void createComposition()}><Plus size={15}/> Создать состав</button>}
+        <button type="button" className="primary" disabled={saving} onClick={() => void createComposition()}><Plus size={15}/> {compositions.length ? 'Создать ещё один состав' : 'Создать состав'}</button>
       </div>
       {compositions.length > 0 && <div className="train-add-row"><label>Номер вагона<input type="number" min="1" step="1" value={wagonNumber} onChange={event => setWagonNumber(event.target.value)} placeholder="Например, 3"/></label>
         <label>Назначить проводника<select value={wagonConductor} onChange={event => setWagonConductor(event.target.value)}><option value="">Пока не назначен</option>{conductors.map(person => <option key={person.id} value={person.id}>{person.name}</option>)}</select></label>
