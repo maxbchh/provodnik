@@ -141,10 +141,7 @@ export default function TrainComposition({currentUserId,isLnp,conductorId,conduc
         setPracticeAssignments(previous=>payload.eventType==='DELETE'?previous.filter(x=>x.id!==row.id):[...previous.filter(x=>x.id!==row.id),row]);
       })
       .on('postgres_changes',{event:'*',schema:'public',table:'practice_days'},()=>{void load();})
-      .on('postgres_changes',{event:'UPDATE',schema:'public',table:'train_compositions'},payload=>{
-        const row=payload.new as Composition;
-        if(row?.id)setCompositions(previous=>previous.map(x=>x.id===row.id?row:x));
-      }).subscribe();
+      .on('postgres_changes',{event:'*',schema:'public',table:'train_compositions'},()=>{void load();}).subscribe();
     return()=>{void supabase.removeChannel(channel);};
   },[selectedPracticeDayId,standaloneWagonId,load]);
 
