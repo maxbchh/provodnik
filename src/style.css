@@ -1019,3 +1019,204 @@ input[type=file]{padding:9px;background:#fbfcfe}
 .train-wagon-condition.is-repair{background:#fff3dd;color:#9a6518}
 .train-wagon-condition.is-inactive{background:#fcebed;color:#a33e49}
 .train-wagon-title{align-items:start}
+
+
+/* PV48-051: exact horizontal seating plan; the page itself remains a vertical list. */
+.train-line.train-line-vertical{
+  display:flex !important;
+  flex-direction:column !important;
+  align-items:stretch !important;
+  gap:16px !important;
+  width:100% !important;
+  max-width:100% !important;
+  overflow:visible !important;
+  padding:4px 0 20px !important;
+  margin:0 !important;
+  scroll-snap-type:none !important;
+}
+.train-line.train-line-vertical.is-reversed{flex-direction:column !important}
+.train-line.train-line-vertical>.train-line-item{
+  display:block;
+  flex:0 0 auto !important;
+  width:100% !important;
+  min-width:0 !important;
+  max-width:100% !important;
+}
+.train-wagon-card{
+  width:100%;
+  max-width:100%;
+  min-width:0;
+  padding:12px;
+  border:1px solid #dce5ef;
+  border-radius:14px;
+  background:#fff;
+  box-shadow:0 5px 18px rgba(28,48,72,.06);
+}
+.train-wagon-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 10px}
+.train-wagon-title{display:grid;gap:4px;min-width:0}
+.train-wagon-title strong{font-size:17px;line-height:1.15;color:#23364d}
+.train-wagon-condition{width:max-content}
+.train-wagon-live{margin-left:auto;display:flex;align-items:center;gap:5px;padding:6px 8px;font-size:10px;white-space:nowrap}
+.train-reverse-icon{
+  display:grid !important;
+  place-items:center;
+  flex:0 0 34px;
+  width:34px;
+  height:34px;
+  min-width:34px;
+  padding:0 !important;
+  border-radius:9px !important;
+}
+.train-wagon-layout.train-wagon-horizontal{
+  display:flex !important;
+  flex-direction:column !important;
+  width:100% !important;
+  max-width:none !important;
+  margin:0 !important;
+  border:2px solid #202d3f !important;
+  border-radius:9px !important;
+  overflow:hidden !important;
+  background:#fff !important;
+  box-shadow:none !important;
+  transform-origin:center center;
+  transition:transform .16s ease;
+}
+.train-wagon-horizontal.is-flipped{transform:rotate(180deg)}
+.train-wagon-horizontal.is-flipped>.train-upper-deck,
+.train-wagon-horizontal.is-flipped>.train-window-deck,
+.train-wagon-horizontal.is-flipped>.train-lower-deck{transform:rotate(180deg)}
+.train-upper-deck{
+  display:grid;
+  grid-template-columns:minmax(68px,18.5%) minmax(0,1fr);
+  grid-template-rows:repeat(2,minmax(39px,auto));
+  min-width:0;
+  border-bottom:2px solid #202d3f;
+}
+.train-upper-deck>.train-conductor-zone{
+  grid-column:1;
+  grid-row:1/3;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:5px;
+  min-width:0;
+  min-height:0;
+  padding:5px 3px;
+  border:0;
+  border-right:2px solid #202d3f;
+  border-radius:0;
+  background:#fff;
+}
+.train-upper-deck .train-conductor-label{
+  color:#111827;
+  font-size:clamp(7px,1.4vw,11px);
+  font-weight:900;
+  letter-spacing:0;
+  text-align:center;
+  line-height:1.1;
+}
+.train-upper-deck .train-conductor-symbol{
+  display:grid;
+  place-items:center;
+  width:clamp(30px,7vw,54px);
+  height:clamp(30px,7vw,54px);
+  flex:0 0 auto;
+  border:3px solid #111;
+  border-radius:50%;
+  color:#111;
+  background:#fff;
+  font-size:clamp(19px,4vw,34px);
+  line-height:1;
+}
+.train-upper-seats{grid-column:2;grid-row:1/3;display:grid;grid-template-rows:repeat(2,minmax(39px,auto));min-width:0}
+.train-wagon-horizontal .train-seat-row{
+  display:grid !important;
+  grid-template-columns:repeat(10,minmax(0,1fr));
+  grid-auto-flow:initial !important;
+  align-items:stretch;
+  min-width:0;
+  min-height:0;
+  border:0;
+}
+.train-wagon-horizontal .train-upper-seats .train-seat-row:first-child{border-bottom:1px solid #dce5ef}
+.train-wagon-horizontal .train-seat{
+  display:grid;
+  place-items:center;
+  width:auto !important;
+  min-width:0 !important;
+  min-height:0 !important;
+  height:auto;
+  flex:none !important;
+  padding:4px 0 !important;
+  border:0 !important;
+  border-right:1px solid #dce5ef !important;
+  border-radius:0 !important;
+  background:#fff;
+  color:#24364b;
+  font-size:clamp(10px,1.65vw,16px) !important;
+  font-weight:850;
+  line-height:1;
+  box-shadow:none;
+  transition:background .1s ease,color .1s ease;
+}
+.train-wagon-horizontal .train-seat-row .train-seat:last-child{border-right:0 !important}
+.train-wagon-horizontal .train-seat:not(:disabled):hover{background:#edf4fc;color:#1c5a9e}
+.train-wagon-horizontal .train-seat.is-occupied{background:#e6535d !important;color:#fff !important;box-shadow:inset 0 0 0 1px #d94852 !important}
+.train-wagon-horizontal .train-seat:disabled{opacity:1;cursor:default}
+.train-window-deck{
+  display:grid;
+  grid-template-columns:repeat(6,minmax(0,1fr));
+  min-height:66px;
+  border-bottom:2px solid #202d3f;
+  background:#fff;
+}
+.train-window-deck .train-window{
+  display:grid;
+  place-items:center;
+  min-width:0;
+  border:0;
+  border-right:2px solid #202d3f;
+  border-radius:0;
+  background:#fff;
+  color:#111;
+}
+.train-window-deck .train-window:last-child{border-right:0}
+.train-window-deck .train-window b{font-size:clamp(18px,3vw,27px);font-weight:900;line-height:1}
+.train-lower-deck{display:grid;grid-template-rows:repeat(2,minmax(36px,auto));min-width:0}
+.train-wagon-horizontal .train-lower-deck .train-seat-row{grid-template-columns:repeat(12,minmax(0,1fr))}
+.train-wagon-horizontal .train-lower-top{border-bottom:1px solid #dce5ef}
+.train-wagon-horizontal .train-lower-top .train-seat-empty{min-width:0;border-right:0}
+.train-wagon-legend{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:9px 2px 0;font-size:10px;color:#697586}
+.train-wagon-legend small{margin-left:auto;color:#8793a2}
+.train-inventory-panel{margin:4px 0 20px;padding:14px;border:1px solid #dce5ef;border-radius:13px;background:#fff}
+.train-inventory-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.train-inventory-heading h3{margin:3px 0 0;font-size:16px;color:#23364d}
+.train-inventory-heading>span{font-size:11px;color:#7a899d}
+.train-inventory-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.train-inventory-row{display:flex;align-items:center;gap:9px;min-width:0;padding:8px 10px;border:1px solid #e5ebf2;border-radius:9px;background:#f9fbfd}
+.train-inventory-row>b{flex:0 0 auto;font-size:11px;color:#33465e}
+.train-inventory-row>span{min-width:0;overflow-wrap:anywhere;font-size:11px;color:#718096}
+.train-inventory-row input{width:100%;min-width:0;min-height:32px;padding:5px 8px;border:1px solid #dce5ef;border-radius:7px;background:#fff;color:#26364a;font:inherit;font-size:11px}
+@media(max-width:620px){
+  .train-line.train-line-vertical{gap:12px !important;padding:2px 0 14px !important}
+  .train-wagon-card{padding:8px;border-radius:11px}
+  .train-wagon-head{gap:6px;margin-bottom:8px}
+  .train-wagon-title strong{font-size:15px}
+  .train-wagon-live{gap:4px;padding:5px 6px;font-size:9px}
+  .train-wagon-live b{font-size:12px}
+  .train-reverse-icon{width:31px;height:31px;min-width:31px;flex-basis:31px}
+  .train-upper-deck{grid-template-columns:minmax(59px,18.5%) minmax(0,1fr);grid-template-rows:repeat(2,minmax(34px,auto))}
+  .train-upper-seats{grid-template-rows:repeat(2,minmax(34px,auto))}
+  .train-upper-deck>.train-conductor-zone{gap:4px;padding:4px 2px}
+  .train-upper-deck .train-conductor-label{font-size:7px}
+  .train-upper-deck .train-conductor-symbol{width:31px;height:31px;font-size:20px;border-width:2px}
+  .train-wagon-horizontal .train-seat{font-size:clamp(9px,2.7vw,12px) !important;padding:3px 0 !important}
+  .train-window-deck{min-height:55px}
+  .train-window-deck .train-window b{font-size:18px}
+  .train-lower-deck{grid-template-rows:repeat(2,minmax(32px,auto))}
+  .train-wagon-legend{gap:8px;font-size:9px}
+  .train-wagon-legend small{width:100%;margin-left:0}
+  .train-inventory-list{grid-template-columns:1fr}
+  .train-inventory-row{padding:7px 8px}
+}
