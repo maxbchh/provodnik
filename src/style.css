@@ -1012,3 +1012,10 @@ input[type=file]{padding:9px;background:#fbfcfe}
   .train-direction-panel{align-items:flex-start;flex-direction:column}
   .train-direction-panel .primary{width:100%;justify-content:center}
 }
+
+
+.train-wagon-condition{display:inline-flex;align-self:start;width:max-content;max-width:100%;padding:4px 8px;border-radius:999px;font-size:9px;font-weight:800;letter-spacing:.2px;background:#eef2f6;color:#64748b}
+.train-wagon-condition.is-active{background:#e8f6ef;color:#23784f}
+.train-wagon-condition.is-repair{background:#fff3dd;color:#9a6518}
+.train-wagon-condition.is-inactive{background:#fcebed;color:#a33e49}
+.train-wagon-title{align-items:start}
