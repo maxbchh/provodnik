@@ -26,46 +26,52 @@ const todayLocal = () => {
 const formatPracticeDate = (value: string) => new Date(value + 'T12:00:00').toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'});
 const conditionOptions: Wagon['condition_status'][] = ['эксплуатируется','не эксплуатируется','ремонт','списан'];
 
-function WagonDiagram({ wagon, seats, canEdit, onToggle, onReverse, trainReversed = false }: {
-  wagon: Wagon; seats: Seat[]; canEdit: boolean; onToggle: (seat: number) => void; onReverse: () => void; trainReversed?: boolean;
+function WagonDiagram({ wagon, seats, canEdit, canRotate, onToggle, onReverse, trainReversed = false }: {
+  wagon: Wagon; seats: Seat[]; canEdit: boolean; canRotate: boolean;
+  onToggle: (seat: number) => void; onReverse: () => void; trainReversed?: boolean;
 }) {
   const occupied = new Set(seats.filter(item => item.occupied).map(item => item.seat_no));
   const flipped = (wagon.orientation === '1-6') !== trainReversed;
-  const group = (numbers: number[]) => Array.from({length:6},(_,i)=>
-    numbers.slice(Math.floor(i*numbers.length/6),Math.floor((i+1)*numbers.length/6))
-  );
-  const leftA=group(TOP_A), leftB=group(TOP_B), rightA=group(BOTTOM_A), rightB=group(BOTTOM_B);
-  const seat = (number: number) => <button key={number} type="button" className={'train-seat '+(occupied.has(number)?'is-occupied':'')}
-    aria-label={'Место '+number+(occupied.has(number)?', занято':', свободно')} aria-pressed={occupied.has(number)}
-    disabled={!canEdit} onClick={()=>onToggle(number)}>{number}</button>;
+  const seat = (number: number) => <button key={number} type="button"
+    className={'train-seat '+(occupied.has(number)?'is-occupied':'')}
+    aria-label={'Место '+number+(occupied.has(number)?', занято':', свободно')}
+    aria-pressed={occupied.has(number)} disabled={!canEdit} onClick={()=>onToggle(number)}>{number}</button>;
   const free=43-occupied.size;
   const kind=wagon.wagon_number===3?'ШТАБНОЙ · БУМАЖНЫЕ БИЛЕТЫ':wagon.wagon_number<=3?'БУМАЖНЫЕ БИЛЕТЫ':wagon.wagon_number<=6?'ЭЛЕКТРОННЫЕ БИЛЕТЫ':'ДОПОЛНИТЕЛЬНЫЙ ВАГОН';
   return <section className="train-wagon-card">
     <div className="train-wagon-head">
-      <div className="train-wagon-title"><span className="train-wagon-kicker">ПВ48-051 · {kind}</span><strong>Вагон № {wagon.wagon_number}</strong>
-        <small>{wagon.inventory_number ? 'Инв. № '+wagon.inventory_number : 'Инвентарный номер не указан'}</small><span className={'train-wagon-condition '+(wagon.condition_status==='эксплуатируется'?'is-active':wagon.condition_status==='ремонт'?'is-repair':'is-inactive')}>{wagon.condition_status||'эксплуатируется'}</span>
+      <div className="train-wagon-title">
+        <span className="train-wagon-kicker">ПВ48-051 · {kind}</span>
+        <strong>Вагон № {wagon.wagon_number}</strong>
+        <span className={'train-wagon-condition '+(wagon.condition_status==='эксплуатируется'?'is-active':wagon.condition_status==='ремонт'?'is-repair':'is-inactive')}>{wagon.condition_status||'эксплуатируется'}</span>
       </div>
       <div className="train-wagon-live"><b>{occupied.size}</b><span>занято</span><i/><b>{free}</b><span>свободно</span></div>
-      {canEdit && <button type="button" className="secondary train-reverse" onClick={onReverse}><RotateCcw size={14}/> Повернуть вагон</button>}
+      {canRotate&&<button type="button" className="secondary train-reverse-icon" onClick={onReverse} title="Повернуть рассадку вагона на 180°" aria-label="Повернуть рассадку вагона"><RotateCcw size={15}/></button>}
     </div>
-    <div className={'train-wagon-layout train-wagon-vertical '+(flipped?'is-flipped':'')}>
-      <div className="train-conductor-zone"><span className="train-conductor-symbol">×</span><span className="train-conductor-label">СЛУЖЕБНОЕ МЕСТО ПРОВОДНИКА</span></div>
-      <div className="train-vertical-bays">
-        {Array.from({length:6},(_,i)=><div className="train-vertical-bay" key={i}>
-          <div className="train-side-seats">
-            <div className="train-seat-row">{leftA[i].map(seat)}</div>
-            <div className="train-seat-row">{leftB[i].map(seat)}</div>
-          </div>
-          <div className="train-window"><b>{i+1}</b><small>ОКНО</small></div>
-          <div className="train-side-seats">
-            <div className="train-seat-row">{rightA[i].map(seat)}</div>
-            <div className="train-seat-row">{rightB[i].map(seat)}</div>
-          </div>
-        </div>)}
+    <div className={'train-wagon-layout train-wagon-horizontal '+(flipped?'is-flipped':'')}>
+      <div className="train-upper-deck">
+        <div className="train-conductor-zone">
+          <span className="train-conductor-label">ПРОВОДНИК</span>
+          <span className="train-conductor-symbol">×</span>
+        </div>
+        <div className="train-upper-seats">
+          <div className="train-seat-row">{TOP_A.map(seat)}</div>
+          <div className="train-seat-row">{TOP_B.map(seat)}</div>
+        </div>
+      </div>
+      <div className="train-window-deck">
+        {Array.from({length:6},(_,i)=><div className="train-window" key={i}><b>{i+1}</b></div>)}
+      </div>
+      <div className="train-lower-deck">
+        <div className="train-seat-row train-lower-top">{BOTTOM_A.map(seat)}<span className="train-seat-empty" aria-hidden="true"/></div>
+        <div className="train-seat-row train-lower-bottom">{BOTTOM_B.map(seat)}</div>
       </div>
     </div>
-    <div className="train-wagon-legend"><span><i className="train-legend-free"/> Свободно</span><span><i className="train-legend-busy"/> Занято</span>
-      <small>{canEdit?'Нажми на номер места, чтобы занять или освободить его':'Отметки доступны назначенным на эту дату проводникам и ЛНП'}</small></div>
+    <div className="train-wagon-legend">
+      <span><i className="train-legend-free"/> Свободно</span>
+      <span><i className="train-legend-busy"/> Занято</span>
+      <small>{canEdit?'Нажми на номер места, чтобы занять или освободить его':'Отметки доступны назначенным на эту дату проводникам и ЛНП'}</small>
+    </div>
   </section>;
 }
 
@@ -321,7 +327,7 @@ export default function TrainComposition({currentUserId,isLnp,conductorId,conduc
     if(!wagon||!allowed||!isActivePractice)return <div className="panel"><h3>Схема вагона пока недоступна</h3><p className="muted">Ссылка действует только в дату практики, к которой привязан вагон. После окончания даты схема закрывается автоматически.</p></div>;
     return <div className="train-page">
       <div className="section-heading"><div><span className="pill">ЛИЧНАЯ СХЕМА ВАГОНА</span><h2>Вагон № {wagon.wagon_number}</h2><p className="muted">{formatPracticeDate(currentDay?.practice_date||selectedDay?.practice_date||today)} · {conductors.find(item=>item.id===conductorId)?.name||'Просмотр ЛНП'}</p></div><a className="secondary" href={window.location.pathname}>К журналу</a></div>
-      <WagonDiagram wagon={wagon} seats={seats.filter(item=>item.wagon_id===wagon.id)} canEdit={canEditWagon(wagon)} onToggle={seat=>void toggleSeat(wagon,seat)} onReverse={()=>void updateWagon(wagon,{orientation:wagon.orientation==='6-1'?'1-6':'6-1'})}/>
+      <WagonDiagram wagon={wagon} seats={seats.filter(item=>item.wagon_id===wagon.id)} canEdit={canEditWagon(wagon)} canRotate={isLnp} onToggle={seat=>void toggleSeat(wagon,seat)} onReverse={()=>void updateWagon(wagon,{orientation:wagon.orientation==='6-1'?'1-6':'6-1'})}/>
       {error&&<div className="alert error">{error}</div>}
     </div>;
   }
@@ -360,7 +366,6 @@ export default function TrainComposition({currentUserId,isLnp,conductorId,conduc
         return <div className="train-line-item" key={wagon.id}>
           {isLnp&&<div className="train-wagon-admin-row">
             <div className="train-wagon-order"><button type="button" className="secondary icon-btn" disabled={index===0} title="Переместить выше" onClick={()=>void moveWagon(wagon,-1)}><ArrowUp size={14}/></button><button type="button" className="secondary icon-btn" disabled={index===orderedWagons.length-1} title="Переместить ниже" onClick={()=>void moveWagon(wagon,1)}><ArrowDown size={14}/></button><button type="button" className="danger icon-btn" title="Удалить вагон" onClick={()=>void deleteWagon(wagon)}><Trash2 size={14}/></button></div>
-            <label className="train-inline-field">Инвентарный №<input defaultValue={wagon.inventory_number||''} key={wagon.id+'-'+(wagon.inventory_number||'')} placeholder="Не указан" onBlur={event=>{const value=event.target.value.trim()||null;if(value!==wagon.inventory_number)void updateWagon(wagon,{inventory_number:value});}}/></label>
             <label className="train-inline-field">Состояние<select value={wagon.condition_status||'эксплуатируется'} onChange={event=>void updateWagon(wagon,{condition_status:event.target.value as Wagon['condition_status']})}>{conditionOptions.map(value=><option key={value}>{value}</option>)}</select></label>
             <button type="button" className="secondary icon-btn" title="Ссылка на вагон" onClick={()=>copyLink(wagon)}><Link2 size={14}/></button>
           </div>}
@@ -369,6 +374,15 @@ export default function TrainComposition({currentUserId,isLnp,conductorId,conduc
         </div>;
       })}
     </div>
+    {orderedWagons.length>0&&<section className="panel train-inventory-panel">
+      <div className="train-inventory-heading"><div><span className="train-wagon-kicker">ПОСЛЕ СПИСКА ВАГОНОВ</span><h3>Инвентарные номера</h3></div><span>{orderedWagons.length} ваг.</span></div>
+      <div className="train-inventory-list">
+        {orderedWagons.map(wagon=><div className="train-inventory-row" key={wagon.id}>
+          <b>Вагон № {wagon.wagon_number}</b>
+          {isLnp?<input aria-label={'Инвентарный номер вагона '+wagon.wagon_number} defaultValue={wagon.inventory_number||''} key={wagon.id+'-'+(wagon.inventory_number||'')} placeholder="Инвентарный номер не указан" onBlur={event=>{const value=event.target.value.trim()||null;if(value!==wagon.inventory_number)void updateWagon(wagon,{inventory_number:value});}}/>:<span>{wagon.inventory_number||'Не указан'}</span>}
+        </div>)}
+      </div>
+    </section>}
   </div>;
 }
 
