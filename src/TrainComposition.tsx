@@ -106,10 +106,10 @@ export default function TrainComposition({currentUserId,isLnp,conductorId,conduc
       setSeats((sr.data||[]) as Seat[]);
       setPracticeDays(nextDays);
       setPracticeAssignments((ar.data||[]) as PracticeAssignment[]);
-      const today=clockDate;
+      const today=todayLocal();
       const defaultDay=nextDays.find(d=>d.practice_date===today) || (isLnp?nextDays.find(d=>d.practice_date>=today):undefined);
       setSelectedPracticeDayId(previous=>previous&&nextDays.some(d=>d.id===previous)?previous:(defaultDay?.id||''));
-      const linked=(cr.data||[] as Composition[]).find((item:Composition)=>item.practice_day_id===(defaultDay?.id||''));
+      const linked=((cr.data||[]) as Composition[]).find((item:Composition)=>item.practice_day_id===(defaultDay?.id||''));
       if(linked){setSelectedComposition(previous=>previous&&((cr.data||[]) as Composition[]).some(x=>x.id===previous&&x.practice_day_id===defaultDay?.id)?previous:linked.id);setCompositionTitle(linked.title);}
       else if(!defaultDay){setSelectedComposition('');}
     }catch(e){setError('Не удалось загрузить состав: '+((e as Error).message||'ошибка'));}
