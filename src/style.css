@@ -658,3 +658,11 @@ input[type=file]{padding:9px;background:#fbfcfe}
  .train-wagon-legend small{width:100%;margin-left:0}
  .train-wagon-head strong{font-size:16px}
 }
+
+
+/* Keep the conductor bay beside the two upper seat rows, matching the reference plan. */
+.train-wagon-layout{grid-template-rows:minmax(42px,1fr) minmax(42px,1fr) auto auto;grid-template-areas:"conductor upper" "conductor upper" "compartments compartments" "lower lower"}
+.train-conductor-zone{grid-area:conductor;grid-row:auto}
+.train-upper-deck{grid-area:upper;grid-row:1/3}
+.train-compartment-deck{grid-area:compartments;grid-row:3}
+.train-lower-deck{grid-area:lower;grid-row:4}
