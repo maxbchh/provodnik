@@ -26,6 +26,12 @@ function WagonDiagram({ wagon, seats, canEdit, onToggle, onReverse, trainReverse
   const seat = (number: number) => <button key={number} type="button" className={'train-seat ' + (occupied.has(number) ? 'is-occupied' : '')}
     aria-label={'Место ' + number + (occupied.has(number) ? ', занято' : ', свободно')} aria-pressed={occupied.has(number)}
     disabled={!canEdit} onClick={() => onToggle(number)}><span>{number}</span></button>;
+  const groupByWindow = (numbers: number[]) => Array.from({ length: 6 }, (_, index) =>
+    numbers.slice(Math.floor(index * numbers.length / 6), Math.floor((index + 1) * numbers.length / 6))
+  );
+  const seatGroups = (numbers: number[]) => groupByWindow(numbers).map((group, index) =>
+    <div className="train-seat-group" key={index}>{group.map(seat)}</div>
+  );
   const free = 43 - occupied.size;
   return <section className="train-wagon-card">
     <div className="train-wagon-head">
@@ -36,15 +42,15 @@ function WagonDiagram({ wagon, seats, canEdit, onToggle, onReverse, trainReverse
     <div className={'train-wagon-layout ' + (flipped ? 'is-flipped' : '')}>
       <div className="train-conductor-zone"><span className="train-conductor-label">МЕСТО<br/>ПРОВОДНИКА</span><span className="train-conductor-symbol">×</span></div>
       <div className="train-seat-bank train-top-bank">
-        <div className="train-seat-row">{TOP_A.map(seat)}</div>
-        <div className="train-seat-row">{TOP_B.map(seat)}</div>
+        <div className="train-seat-row">{seatGroups(TOP_A)}</div>
+        <div className="train-seat-row">{seatGroups(TOP_B)}</div>
       </div>
       <div className="train-compartment-deck">
         {Array.from({ length: 6 }, (_, index) => <div className="train-compartment" key={index}><span>{index + 1}</span><small>ОКНО</small></div>)}
       </div>
       <div className="train-seat-bank train-bottom-bank">
-        <div className="train-seat-row">{BOTTOM_A.map(seat)}</div>
-        <div className="train-seat-row">{BOTTOM_B.map(seat)}</div>
+        <div className="train-seat-row">{seatGroups(BOTTOM_A)}</div>
+        <div className="train-seat-row">{seatGroups(BOTTOM_B)}</div>
       </div>
     </div>
     <div className="train-wagon-legend"><span><i className="train-legend-free"/> Свободно</span><span><i className="train-legend-busy"/> Занято</span><small>{canEdit ? 'Нажми на номер места, чтобы занять или освободить его' : 'Изменять места может назначенный проводник и ЛНП'}</small></div>
