@@ -35,7 +35,7 @@ function WagonDiagram({ wagon, seats, canEdit, canRotate, onToggle, onReverse, t
   const seat = (number: number) => <button key={number} type="button"
     className={'train-seat '+(occupied.has(number)?'is-occupied':'')}
     aria-label={'Место '+number+(occupied.has(number)?', занято':', свободно')}
-    aria-pressed={occupied.has(number)} disabled={!canEdit} onClick={()=>onToggle(number)}>{number}</button>;
+    aria-pressed={occupied.has(number)} disabled={!canEdit} onClick={()=>onToggle(number)}><span className="train-seat-number">{number}</span></button>;
   const free=43-occupied.size;
   const kind=wagon.wagon_number===3?'ШТАБНОЙ · БУМАЖНЫЕ БИЛЕТЫ':wagon.wagon_number<=3?'БУМАЖНЫЕ БИЛЕТЫ':wagon.wagon_number<=6?'ЭЛЕКТРОННЫЕ БИЛЕТЫ':'ДОПОЛНИТЕЛЬНЫЙ ВАГОН';
   return <section className="train-wagon-card">
@@ -53,7 +53,7 @@ function WagonDiagram({ wagon, seats, canEdit, canRotate, onToggle, onReverse, t
       <div className="train-wagon-rotated">
       <div className="train-upper-deck">
         <div className="train-conductor-zone">
-          <span className="train-conductor-label">ПРОВОДНИК</span>
+          <span className="train-conductor-label"><span className="train-conductor-label-text">ПРОВОДНИК</span></span>
           <span className="train-conductor-symbol">×</span>
         </div>
         <div className="train-upper-seats">
@@ -62,7 +62,7 @@ function WagonDiagram({ wagon, seats, canEdit, canRotate, onToggle, onReverse, t
         </div>
       </div>
       <div className="train-window-deck">
-        {Array.from({length:6},(_,i)=><div className="train-window" key={i}><b>{i+1}</b></div>)}
+        {Array.from({length:6},(_,i)=><div className="train-window" key={i}><b className="train-window-number">{i+1}</b></div>)}
       </div>
       <div className="train-lower-deck">
         <div className="train-seat-row train-lower-top">{BOTTOM_A.map(seat)}<span className="train-seat-empty" aria-hidden="true"/></div>
@@ -165,7 +165,7 @@ export default function TrainComposition({currentUserId,isLnp,conductorId,conduc
   const myWagonNumbers=new Set(dayAssignments.filter(item=>item.conductor_id===conductorId).map(item=>item.wagon_no));
   const baseWagons=wagons.filter(item=>item.composition_id===selectedComposition);
   const visibleWagons=baseWagons.filter(item=>isLnp||myWagonNumbers.has(item.wagon_number));
-  const orderedWagons=[...visibleWagons].sort((a,b)=>trainReversed?b.sort_order-a.sort_order:a.sort_order-b.sort_order);
+  const orderedWagons=[...visibleWagons].sort((a,b)=>a.wagon_number-b.wagon_number);
   const totalOccupied=seats.filter(item=>visibleWagons.some(w=>w.id===item.wagon_id)&&item.occupied).length;
   const totalSeats=visibleWagons.length*43;
   const compositionForDay=compositions.find(item=>item.practice_day_id===selectedPracticeDayId);
