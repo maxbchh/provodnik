@@ -741,3 +741,9 @@ input[type=file]{padding:9px;background:#fbfcfe}
  .train-total-strip{gap:10px;font-size:10px}
  .train-live-dot{width:100%;margin-left:0}
 }
+
+
+/* Direction is applied as one consistent horizontal flip to each wagon. */
+.train-line.is-reversed{flex-direction:row}
+.train-wagon-layout.is-flipped{transform:scaleX(-1)}
+.train-wagon-layout.is-flipped>*{transform:scaleX(-1)}
