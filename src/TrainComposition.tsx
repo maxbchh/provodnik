@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Plus, Trash2, Link2, RotateCcw, TrainFront, Users, ArrowUp, ArrowDown, RefreshCw } from 'lucide-react';
 import { supabase } from './supabase';
 
@@ -39,11 +39,11 @@ function WagonDiagram({ wagon, seats, canEdit, onToggle, onReverse, trainReverse
     aria-label={'Место '+number+(occupied.has(number)?', занято':', свободно')} aria-pressed={occupied.has(number)}
     disabled={!canEdit} onClick={()=>onToggle(number)}>{number}</button>;
   const free=43-occupied.size;
-  const kind=wagon.wagon_number===3?'ШТАБНОЙ ВАГОН':wagon.wagon_number<=3?'БУМАЖНЫЕ БИЛЕТЫ':wagon.wagon_number<=6?'ЭЛЕКТРОННЫЕ БИЛЕТЫ':'ДОПОЛНИТЕЛЬНЫЙ ВАГОН';
+  const kind=wagon.wagon_number===3?'ШТАБНОЙ · БУМАЖНЫЕ БИЛЕТЫ':wagon.wagon_number<=3?'БУМАЖНЫЕ БИЛЕТЫ':wagon.wagon_number<=6?'ЭЛЕКТРОННЫЕ БИЛЕТЫ':'ДОПОЛНИТЕЛЬНЫЙ ВАГОН';
   return <section className="train-wagon-card">
     <div className="train-wagon-head">
       <div className="train-wagon-title"><span className="train-wagon-kicker">ПВ48-051 · {kind}</span><strong>Вагон № {wagon.wagon_number}</strong>
-        <small>{wagon.inventory_number ? 'Инв. № '+wagon.inventory_number : 'Инвентарный номер не указан'}</small>
+        <small>{wagon.inventory_number ? 'Инв. № '+wagon.inventory_number : 'Инвентарный номер не указан'} · {wagon.condition_status||'эксплуатируется'}</small>
       </div>
       <div className="train-wagon-live"><b>{occupied.size}</b><span>занято</span><i/><b>{free}</b><span>свободно</span></div>
       {canEdit && <button type="button" className="secondary train-reverse" onClick={onReverse}><RotateCcw size={14}/> Повернуть вагон</button>}
@@ -86,6 +86,7 @@ export default function TrainComposition({currentUserId,isLnp,conductorId,conduc
   const [syncing,setSyncing]=useState(false);
   const [error,setError]=useState('');
   const [notice,setNotice]=useState('');
+  const [clockDate,setClockDate]=useState(todayLocal());
 
   const load=useCallback(async()=>{
     setLoading(true);setError('');
@@ -105,7 +106,7 @@ export default function TrainComposition({currentUserId,isLnp,conductorId,conduc
       setSeats((sr.data||[]) as Seat[]);
       setPracticeDays(nextDays);
       setPracticeAssignments((ar.data||[]) as PracticeAssignment[]);
-      const today=todayLocal();
+      const today=clockDate;
       const defaultDay=nextDays.find(d=>d.practice_date===today) || (isLnp?nextDays.find(d=>d.practice_date>=today):undefined);
       setSelectedPracticeDayId(previous=>previous&&nextDays.some(d=>d.id===previous)?previous:(defaultDay?.id||''));
       const linked=(cr.data||[] as Composition[]).find((item:Composition)=>item.practice_day_id===(defaultDay?.id||''));
@@ -116,6 +117,11 @@ export default function TrainComposition({currentUserId,isLnp,conductorId,conduc
   },[isLnp]);
 
   useEffect(()=>{void load();},[load]);
+
+  useEffect(()=>{
+    const timer=window.setInterval(()=>setClockDate(todayLocal()),15000);
+    return()=>window.clearInterval(timer);
+  },[]);
 
   useEffect(()=>{
     const channel=supabase.channel('train-practice-live-'+(standaloneWagonId||selectedPracticeDayId||'all'))
@@ -156,9 +162,17 @@ export default function TrainComposition({currentUserId,isLnp,conductorId,conduc
   const totalOccupied=seats.filter(item=>visibleWagons.some(w=>w.id===item.wagon_id)&&item.occupied).length;
   const totalSeats=visibleWagons.length*43;
   const compositionForDay=compositions.find(item=>item.practice_day_id===selectedPracticeDayId);
+  useEffect(()=>{
+    if(!isLnp||!selectedPracticeDayId)return;
+    const selected=practiceDays.find(day=>day.id===selectedPracticeDayId);
+    if(selected&&selected.practice_date<today){
+      const next=practiceDays.find(day=>day.practice_date>=today);
+      setSelectedPracticeDayId(next?.id||'');
+    }
+  },[clockDate,isLnp,selectedPracticeDayId,practiceDays]);
   const assignmentsForWagon=(wagonNo:number)=>dayAssignments.filter(item=>item.wagon_no===wagonNo);
   const assignmentsVersion=dayAssignments.map(item=>item.id+':'+item.wagon_no+':'+item.conductor_id).sort().join('|');
-  const canEditWagon=(wagon:Wagon)=>isLnp||dayAssignments.some(item=>item.wagon_no===wagon.wagon_number&&item.conductor_id===conductorId);
+  const canEditWagon=(wagon:Wagon)=>wagon.condition_status==='эксплуатируется'&&(isLnp||dayAssignments.some(item=>item.wagon_no===wagon.wagon_number&&item.conductor_id===conductorId));
 
   useEffect(()=>{
     if(!isLnp||!selectedPracticeDayId)return;
@@ -349,7 +363,7 @@ export default function TrainComposition({currentUserId,isLnp,conductorId,conduc
             <label className="train-inline-field">Состояние<select value={wagon.condition_status||'эксплуатируется'} onChange={event=>void updateWagon(wagon,{condition_status:event.target.value as Wagon['condition_status']})}>{conditionOptions.map(value=><option key={value}>{value}</option>)}</select></label>
             <button type="button" className="secondary icon-btn" title="Ссылка на вагон" onClick={()=>copyLink(wagon)}><Link2 size={14}/></button>
           </div>}
-          <div className="train-assigned-conductors"><Users size={14}/><span>{assigned.length?assigned.sort((a,b)=>a.slot-b.slot).map(item=>conductors.find(person=>person.id===item.conductor_id)?.name||'Проводник').join(' · '):'На эту дату проводники не назначены'}</span><small>{wagon.wagon_number===3?'Штабной':wagon.wagon_number<=3?'Бумажные билеты':wagon.wagon_number<=6?'Электронные билеты':'Дополнительный'}</small></div>
+          <div className="train-assigned-conductors"><Users size={14}/><span>{assigned.length?assigned.sort((a,b)=>a.slot-b.slot).map(item=>conductors.find(person=>person.id===item.conductor_id)?.name||'Проводник').join(' · '):'На эту дату проводники не назначены'}</span><small>{wagon.wagon_number===3?'Штабной · бумажные билеты':wagon.wagon_number<=3?'Бумажные билеты':wagon.wagon_number<=6?'Электронные билеты':'Дополнительный'}</small></div>
           <WagonDiagram wagon={wagon} seats={seats.filter(item=>item.wagon_id===wagon.id)} canEdit={canEditWagon(wagon)} onToggle={seat=>void toggleSeat(wagon,seat)} onReverse={()=>void updateWagon(wagon,{orientation:wagon.orientation==='6-1'?'1-6':'6-1'})} trainReversed={trainReversed}/>
         </div>;
       })}
