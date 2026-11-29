@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Plus, Trash2, Link2, RotateCcw, TrainFront, Users, ArrowUp, ArrowDown, RefreshCw } from 'lucide-react';
+import { Plus, Trash2, Link2, TrainFront, Users, RefreshCw } from 'lucide-react';
 import { supabase } from './supabase';
 
 type Conductor = { id: string; name: string };
@@ -24,7 +24,6 @@ const todayLocal = () => {
   return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
 };
 const formatPracticeDate = (value: string) => new Date(value + 'T12:00:00').toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'});
-const conditionOptions: Wagon['condition_status'][] = ['эксплуатируется','не эксплуатируется','ремонт','списан'];
 
 function WagonDiagram({ wagon, seats, canEdit, canRotate, onToggle, onReverse, trainReversed = false }: {
   wagon: Wagon; seats: Seat[]; canEdit: boolean; canRotate: boolean;
@@ -43,7 +42,6 @@ function WagonDiagram({ wagon, seats, canEdit, canRotate, onToggle, onReverse, t
       <div className="train-wagon-title">
         <span className="train-wagon-kicker">ПВ48-051 · {kind}</span>
         <strong>Вагон № {wagon.wagon_number}</strong>
-        <span className={'train-wagon-condition '+(wagon.condition_status==='эксплуатируется'?'is-active':wagon.condition_status==='ремонт'?'is-repair':'is-inactive')}>{wagon.condition_status||'эксплуатируется'}</span>
       </div>
       <div className="train-wagon-live"><b>{occupied.size}</b><span>занято</span><i/><b>{free}</b><span>свободно</span></div>
       {canRotate&&<button type="button" className="secondary train-reverse-icon" onClick={onReverse} title="Развернуть вагон: верх ↔ низ" aria-label="Развернуть вагон сверху вниз"><RotateCcw size={15}/></button>}
@@ -88,7 +86,6 @@ export default function TrainComposition({currentUserId,isLnp,conductorId,conduc
   const [selectedPracticeDayId,setSelectedPracticeDayId]=useState('');
   const [wagonNumber,setWagonNumber]=useState('');
   const [wagonInventory,setWagonInventory]=useState('');
-  const [wagonCondition,setWagonCondition]=useState<Wagon['condition_status']>('эксплуатируется');
   const [compositionTitle,setCompositionTitle]=useState('Состав поезда');
   const [loading,setLoading]=useState(true);
   const [saving,setSaving]=useState(false);
@@ -178,7 +175,7 @@ export default function TrainComposition({currentUserId,isLnp,conductorId,conduc
   },[clockDate,isLnp,selectedPracticeDayId,practiceDays]);
   const assignmentsForWagon=(wagonNo:number)=>dayAssignments.filter(item=>item.wagon_no===wagonNo);
   const assignmentsVersion=dayAssignments.map(item=>item.id+':'+item.wagon_no+':'+item.conductor_id).sort().join('|');
-  const canEditWagon=(wagon:Wagon)=>wagon.condition_status==='эксплуатируется'&&(isLnp||dayAssignments.some(item=>item.wagon_no===wagon.wagon_number&&item.conductor_id===conductorId));
+  const canEditWagon=(wagon:Wagon)=>isLnp||dayAssignments.some(item=>item.wagon_no===wagon.wagon_number&&item.conductor_id===conductorId);
 
   useEffect(()=>{
     const targetDayId=isLnp?selectedPracticeDayId:(currentDay?.id||'');
@@ -221,7 +218,7 @@ export default function TrainComposition({currentUserId,isLnp,conductorId,conduc
     setSaving(true);setError('');setNotice('');
     const {data,error:e}=await supabase.from('train_wagons').insert({
       composition_id:selectedComposition,wagon_number:number,inventory_number:wagonInventory.trim()||null,
-      condition_status:wagonCondition,sort_order:wagons.filter(item=>item.composition_id===selectedComposition).length
+      sort_order:wagons.filter(item=>item.composition_id===selectedComposition).length
     }).select('id,composition_id,wagon_number,orientation,conductor_id,sort_order,inventory_number,condition_status').single();
     if(e||!data){setError('Не удалось добавить вагон: '+(e?.message||'нет ответа базы'));setSaving(false);return;}
     try{
@@ -348,7 +345,6 @@ export default function TrainComposition({currentUserId,isLnp,conductorId,conduc
       {selectedPracticeDayId&&<div className="train-add-row">
         <label>Номер вагона<input type="number" min="1" step="1" value={wagonNumber} onChange={event=>setWagonNumber(event.target.value)} placeholder="Например, 3"/></label>
         <label>Инвентарный номер<input value={wagonInventory} onChange={event=>setWagonInventory(event.target.value)} placeholder="Например, 051-003"/></label>
-        <label>Состояние вагона<select value={wagonCondition} onChange={event=>setWagonCondition(event.target.value as Wagon['condition_status'])}>{conditionOptions.map(value=><option key={value}>{value}</option>)}</select></label>
         <button type="button" className="primary" disabled={saving||!wagonNumber.trim()||!selectedComposition} onClick={()=>void addWagon()}><Plus size={15}/> Добавить вагон</button>
       </div>}
       {selectedTrain&&<div className="train-tools-actions">
@@ -362,14 +358,13 @@ export default function TrainComposition({currentUserId,isLnp,conductorId,conduc
     {activeDayId&&isLnp&&!selectedTrain&&<div className="panel"><h3>Состав на эту дату ещё не создан</h3><p className="muted">Создай состав, затем синхронизируй его с назначениями — недостающие вагоны появятся автоматически.</p></div>}
     {activeDayId&&!isLnp&&!visibleWagons.length&&<div className="panel"><h3>Сегодня ты не назначен в вагон</h3><p className="muted">Личная схема появится автоматически в день твоей практики, если ЛНП назначил тебя в вагон.</p></div>}
     {visibleWagons.length>0&&<div className="train-total-strip"><span>В составе <b>{visibleWagons.length}</b> ваг.</span><span><b>{totalOccupied}</b> занято</span><span><b>{totalSeats-totalOccupied}</b> свободно</span><span className="train-live-dot">Онлайн</span></div>}
-    {isLnp&&selectedTrain&&<section className="train-direction-panel"><div><span className="train-wagon-kicker">НАПРАВЛЕНИЕ СОСТАВА</span><b>{trainReversed?'Обратное направление':'Основное направление'}</b><small>Отражает весь состав в обратную сторону</small></div><button type="button" className="primary" onClick={()=>void reverseTrain()}><RotateCcw size={16}/>{trainReversed?'Вернуть состав':'Повернуть весь состав'}</button></section>}
+    {isLnp&&selectedTrain&&<section className="train-direction-panel"><div><span className="train-wagon-kicker">НАПРАВЛЕНИЕ СОСТАВА</span><b>{trainReversed?'Обратное направление':'Основное направление'}</b><small>Отражает весь состав в обратную сторону</small></div><button type="button" className="primary" onClick={()=>void reverseTrain()}>{trainReversed?'Вернуть состав':'Повернуть весь состав'}</button></section>}
     <div className="train-line train-line-vertical" aria-label="Состав поезда">
       {orderedWagons.map((wagon,index)=>{
         const assigned=assignmentsForWagon(wagon.wagon_number);
         return <div className="train-line-item" key={wagon.id}>
           {isLnp&&<div className="train-wagon-admin-row">
-            <div className="train-wagon-order"><button type="button" className="secondary icon-btn" disabled={index===0} title="Переместить выше" onClick={()=>void moveWagon(wagon,-1)}><ArrowUp size={14}/></button><button type="button" className="secondary icon-btn" disabled={index===orderedWagons.length-1} title="Переместить ниже" onClick={()=>void moveWagon(wagon,1)}><ArrowDown size={14}/></button><button type="button" className="danger icon-btn" title="Удалить вагон" onClick={()=>void deleteWagon(wagon)}><Trash2 size={14}/></button></div>
-            <label className="train-inline-field">Состояние<select value={wagon.condition_status||'эксплуатируется'} onChange={event=>void updateWagon(wagon,{condition_status:event.target.value as Wagon['condition_status']})}>{conditionOptions.map(value=><option key={value}>{value}</option>)}</select></label>
+            <div className="train-wagon-order"><button type="button" className="danger icon-btn" title="Удалить вагон" onClick={()=>void deleteWagon(wagon)}><Trash2 size={14}/></button></div>
             <button type="button" className="secondary icon-btn" title="Ссылка на вагон" onClick={()=>copyLink(wagon)}><Link2 size={14}/></button>
           </div>}
           <div className="train-assigned-conductors"><Users size={14}/><span>{assigned.length?assigned.sort((a,b)=>a.slot-b.slot).map(item=>conductors.find(person=>person.id===item.conductor_id)?.name||'Проводник').join(' · '):'На эту дату проводники не назначены'}</span><small>{wagon.wagon_number===3?'Штабной · бумажные билеты':wagon.wagon_number<=3?'Бумажные билеты':wagon.wagon_number<=6?'Электронные билеты':'Дополнительный'}</small></div>
