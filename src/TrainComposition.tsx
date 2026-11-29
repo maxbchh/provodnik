@@ -152,11 +152,12 @@ export default function TrainComposition({currentUserId,isLnp,conductorId,conduc
   const myWagonNumbers=new Set(dayAssignments.filter(item=>item.conductor_id===conductorId).map(item=>item.wagon_no));
   const baseWagons=wagons.filter(item=>item.composition_id===selectedComposition);
   const visibleWagons=baseWagons.filter(item=>isLnp||myWagonNumbers.has(item.wagon_number));
-  const orderedWagons=(trainReversed?[...visibleWagons].reverse():visibleWagons).sort((a,b)=>a.sort_order-b.sort_order);
+  const orderedWagons=[...visibleWagons].sort((a,b)=>trainReversed?b.sort_order-a.sort_order:a.sort_order-b.sort_order);
   const totalOccupied=seats.filter(item=>visibleWagons.some(w=>w.id===item.wagon_id)&&item.occupied).length;
   const totalSeats=visibleWagons.length*43;
   const compositionForDay=compositions.find(item=>item.practice_day_id===selectedPracticeDayId);
   const assignmentsForWagon=(wagonNo:number)=>dayAssignments.filter(item=>item.wagon_no===wagonNo);
+  const assignmentsVersion=dayAssignments.map(item=>item.id+':'+item.wagon_no+':'+item.conductor_id).sort().join('|');
   const canEditWagon=(wagon:Wagon)=>isLnp||dayAssignments.some(item=>item.wagon_no===wagon.wagon_number&&item.conductor_id===conductorId);
 
   useEffect(()=>{
@@ -248,7 +249,7 @@ export default function TrainComposition({currentUserId,isLnp,conductorId,conduc
     const required=Array.from(new Set(dayAssignments.map(item=>item.wagon_no))).filter(n=>n>0);
     const missing=required.some(number=>!wagons.some(w=>w.composition_id===selectedComposition&&w.wagon_number===number));
     if(missing)void syncWagonsWithPractice();
-  },[isLnp,selectedTrain?.id,selectedPracticeDayId,selectedComposition,dayAssignments.length,wagons.length,syncing]);
+  },[isLnp,selectedTrain?.id,selectedPracticeDayId,selectedComposition,assignmentsVersion,wagons.length,syncing]);
 
   const toggleSeat=async(wagon:Wagon,seatNo:number)=>{
     if(!canEditWagon(wagon))return;
