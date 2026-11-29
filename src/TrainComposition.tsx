@@ -14,15 +14,15 @@ const BOTTOM_A = [43,41,39,37,35,33,31,29,27,25,23];
 const BOTTOM_B = [42,40,38,36,34,32,30,28,26,24,22,21];
 const ALL_SEATS = Array.from({ length: 43 }, (_, index) => index + 1);
 
-function SeatButton({ seat, onClick, disabled }: { seat: number; onClick: () => void; disabled: boolean }) {
-  return <button type="button" className={'train-seat ' + (disabled ? 'is-occupied' : '')} aria-label={'Место ' + seat + (disabled ? ', занято' : ', свободно')} aria-pressed={disabled} onClick={onClick}>{seat}</button>;
+function SeatButton({ seat, onClick, occupied, canEdit }: { seat: number; onClick: () => void; occupied: boolean; canEdit: boolean }) {
+  return <button type="button" className={'train-seat ' + (occupied ? 'is-occupied' : '')} aria-label={'Место ' + seat + (occupied ? ', занято' : ', свободно')} aria-pressed={occupied} disabled={!canEdit} onClick={onClick}>{seat}</button>;
 }
 
 function WagonDiagram({ wagon, seats, canEdit, onToggle, onReverse }: {
   wagon: Wagon; seats: Seat[]; canEdit: boolean; onToggle: (seat: number) => void; onReverse: () => void;
 }) {
   const occupied = new Set(seats.filter(item => item.occupied).map(item => item.seat_no));
-  const seat = (number: number) => <SeatButton key={number} seat={number} disabled={occupied.has(number)} onClick={() => onToggle(number)} />;
+  const seat = (number: number) => <SeatButton key={number} seat={number} occupied={occupied.has(number)} canEdit={canEdit} onClick={() => onToggle(number)} />;
   return <section className="train-wagon-card">
     <div className="train-wagon-head">
       <div><span className="train-wagon-kicker">ВАГОН</span><strong>№ {wagon.wagon_number}</strong></div>
