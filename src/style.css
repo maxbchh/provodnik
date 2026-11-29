@@ -666,3 +666,78 @@ input[type=file]{padding:9px;background:#fbfcfe}
 .train-upper-deck{grid-area:upper;grid-row:1/3}
 .train-compartment-deck{grid-area:compartments;grid-row:3}
 .train-lower-deck{grid-area:lower;grid-row:4}
+
+
+/* PV48-051: horizontal, scrollable wagon plan */
+.train-line{display:flex;align-items:flex-start;gap:14px;overflow-x:auto;overflow-y:hidden;padding:8px 3px 20px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.train-line.is-reversed{flex-direction:row-reverse}
+.train-line-item{flex:0 0 min(760px,88vw);min-width:0;scroll-snap-align:start}
+.train-wagon-card{min-width:0;padding:14px;background:linear-gradient(180deg,#fff 0%,#f9fbfe 100%);border:1px solid #dce5ef;border-radius:16px;box-shadow:0 8px 24px #172b450c}
+.train-wagon-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.train-wagon-head>div:first-child{display:grid;gap:3px}
+.train-wagon-kicker{font-size:9px;letter-spacing:1.15px;font-weight:800;color:#8794a5}
+.train-wagon-head strong{font-size:17px;color:#1d2b3d}
+.train-wagon-live{display:flex;align-items:center;gap:5px;margin-left:auto;padding:7px 10px;border:1px solid #e6ebf2;border-radius:10px;background:#f7f9fc;font-size:10px;color:#68778a}
+.train-wagon-live b{font-size:13px;color:#26384d}
+.train-wagon-live i{height:15px;width:1px;background:#d8e0e9;margin:0 5px}
+.train-reverse{font-size:10px;display:inline-flex;align-items:center;gap:6px;padding:8px 10px}
+.train-wagon-layout{display:grid;grid-template-columns:66px minmax(0,1fr);grid-template-rows:minmax(45px,1fr) auto minmax(45px,1fr);grid-template-areas:"conductor top" "conductor compartments" "conductor bottom";border:2px solid #26364a;border-radius:13px;overflow:hidden;background:#fff;box-shadow:inset 0 0 0 4px #f0f4f8;transition:transform .2s ease}
+.train-wagon-layout.is-turned,.train-wagon-layout.is-train-reversed{transform:scaleX(-1)}
+.train-wagon-layout.is-turned>*,.train-wagon-layout.is-train-reversed>*{transform:scaleX(-1)}
+.train-conductor-zone{grid-area:conductor;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:10px;padding:8px 4px;background:linear-gradient(180deg,#eef4fb,#e5edf7);border-right:2px solid #26364a;min-height:180px}
+.train-conductor-label{font-size:8px;font-weight:900;letter-spacing:.5px;line-height:1.25;text-align:center;color:#50627a}
+.train-conductor-symbol{width:37px;height:37px;border:2.5px solid #26364a;border-radius:50%;display:grid;place-items:center;font-size:25px;font-weight:800;color:#26364a;background:#fff}
+.train-seat-bank{display:grid;grid-template-rows:1fr 1fr;min-width:0}
+.train-top-bank{grid-area:top;border-bottom:2px solid #26364a}
+.train-bottom-bank{grid-area:bottom}
+.train-seat-row{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);min-width:0}
+.train-seat-row:first-child{border-bottom:1px solid #e2e8f0}
+.train-seat{display:grid;place-items:center;min-width:0;min-height:40px;padding:2px;border:0;border-right:1px solid #e2e8f0;border-radius:0;background:#fff;color:#344256;font-size:12px;font-weight:800;transition:background .12s ease,color .12s ease}
+.train-seat span{pointer-events:none}
+.train-seat:last-child{border-right:0}
+.train-seat:not(:disabled):hover{background:#eaf2ff;color:#215eaa}
+.train-seat.is-occupied{background:#e85b62;color:#fff;box-shadow:inset 0 0 0 1px #d94952}
+.train-seat.is-occupied:not(:disabled):hover{background:#d94b53}
+.train-seat:disabled{cursor:default;opacity:1}
+.train-compartment-deck{grid-area:compartments;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));min-height:65px;background:#f4f7fb;border-bottom:2px solid #26364a}
+.train-compartment{position:relative;display:grid;place-items:center;align-content:center;gap:3px;border-right:2px solid #26364a;color:#24364b;background:linear-gradient(180deg,#f9fbfd,#eaf0f7)}
+.train-compartment:last-child{border-right:0}
+.train-compartment span{font-size:20px;font-weight:900}
+.train-compartment small{font-size:7px;letter-spacing:.8px;color:#8593a5;font-weight:800}
+.train-wagon-legend{display:flex;align-items:center;gap:13px;flex-wrap:wrap;padding-top:10px;font-size:10px;color:#697586}
+.train-wagon-legend span{display:flex;align-items:center;gap:5px}
+.train-wagon-legend i{width:11px;height:11px;border:1px solid #cfd7e2;border-radius:3px;display:inline-block;background:#fff}
+.train-wagon-legend .train-legend-busy{background:#e85b62;border-color:#e85b62}
+.train-wagon-legend small{margin-left:auto;color:#8b95a3}
+.train-direction-panel{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:13px 15px;border:1px solid #dce5ef;border-radius:13px;background:#fff}
+.train-direction-panel>div{display:grid;gap:4px}
+.train-direction-panel b{font-size:13px;color:#25364a}
+.train-direction-panel small{font-size:10px;color:#8793a2}
+.train-direction-panel .primary{display:flex;align-items:center;gap:7px;white-space:nowrap}
+.train-total-strip{display:flex;align-items:center;gap:17px;flex-wrap:wrap;padding:10px 13px;border-radius:11px;background:#edf3fa;color:#617187;font-size:11px}
+.train-total-strip b{font-size:13px;color:#23364d}
+.train-live-dot{margin-left:auto;color:#23865d;font-size:10px}
+.train-live-dot:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#32b77d;margin-right:6px;box-shadow:0 0 0 3px #32b77d20}
+@media(max-width:620px){
+ .train-line{margin:0 -13px;padding:6px 13px 16px;gap:10px}
+ .train-line-item{flex-basis:94vw}
+ .train-wagon-card{padding:9px;border-radius:13px}
+ .train-wagon-head{gap:7px;margin-bottom:9px}
+ .train-wagon-head strong{font-size:15px}
+ .train-wagon-live{margin-left:auto;padding:6px 7px;font-size:9px}
+ .train-wagon-live b{font-size:12px}
+ .train-wagon-layout{grid-template-columns:51px minmax(0,1fr);grid-template-rows:minmax(38px,1fr) auto minmax(38px,1fr);border-radius:10px}
+ .train-conductor-zone{min-height:145px;gap:8px}
+ .train-conductor-label{font-size:7px}
+ .train-conductor-symbol{width:31px;height:31px;font-size:21px}
+ .train-seat{min-height:34px;font-size:10px;padding:1px}
+ .train-compartment-deck{min-height:52px}
+ .train-compartment span{font-size:16px}
+ .train-compartment small{font-size:6px}
+ .train-wagon-legend{gap:9px}
+ .train-wagon-legend small{width:100%;margin-left:0}
+ .train-direction-panel{align-items:flex-start;flex-direction:column}
+ .train-direction-panel .primary{width:100%;justify-content:center}
+ .train-total-strip{gap:10px;font-size:10px}
+ .train-live-dot{width:100%;margin-left:0}
+}
