@@ -44,7 +44,7 @@ function WagonDiagram({ wagon, seats, canEdit, canRotate, onToggle, onReverse, t
         <strong>Вагон № {wagon.wagon_number}</strong>
       </div>
       <div className="train-wagon-live"><b>{occupied.size}</b><span>занято</span><i/><b>{free}</b><span>свободно</span></div>
-      {canRotate&&<button type="button" className="secondary train-reverse-icon" onClick={onReverse} title="Развернуть вагон: верх ↔ низ" aria-label="Развернуть вагон сверху вниз"><RotateCcw size={15}/></button>}
+      {canRotate&&<button type="button" className="secondary train-reverse-icon" onClick={onReverse} title="Повернуть рассадку вагона" aria-label="Повернуть рассадку вагона">Повернуть</button>}
     </div>
     <div className="train-wagon-portrait">
       <div className={'train-wagon-layout train-wagon-horizontal '+(flipped?'is-flipped':'')}>
