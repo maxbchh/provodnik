@@ -22,6 +22,7 @@ function WagonDiagram({ wagon, seats, canEdit, onToggle, onReverse, trainReverse
   wagon: Wagon; seats: Seat[]; canEdit: boolean; onToggle: (seat: number) => void; onReverse: () => void; trainReversed?: boolean;
 }) {
   const occupied = new Set(seats.filter(item => item.occupied).map(item => item.seat_no));
+  const flipped = (wagon.orientation === '1-6') !== trainReversed;
   const seat = (number: number) => <button key={number} type="button" className={'train-seat ' + (occupied.has(number) ? 'is-occupied' : '')}
     aria-label={'Место ' + number + (occupied.has(number) ? ', занято' : ', свободно')} aria-pressed={occupied.has(number)}
     disabled={!canEdit} onClick={() => onToggle(number)}><span>{number}</span></button>;
@@ -32,7 +33,7 @@ function WagonDiagram({ wagon, seats, canEdit, onToggle, onReverse, trainReverse
       <div className="train-wagon-live"><b>{occupied.size}</b><span>занято</span><i/> <b>{free}</b><span>свободно</span></div>
       {canEdit && <button type="button" className="secondary train-reverse" onClick={onReverse}><RotateCcw size={14}/> Повернуть вагон</button>}
     </div>
-    <div className={'train-wagon-layout ' + (wagon.orientation === '1-6' ? 'is-turned ' : '') + (trainReversed ? 'is-train-reversed' : '')}>
+    <div className={'train-wagon-layout ' + (flipped ? 'is-flipped' : '')}>
       <div className="train-conductor-zone"><span className="train-conductor-label">МЕСТО<br/>ПРОВОДНИКА</span><span className="train-conductor-symbol">×</span></div>
       <div className="train-seat-bank train-top-bank">
         <div className="train-seat-row">{TOP_A.map(seat)}</div>
@@ -90,7 +91,12 @@ export default function TrainComposition({ currentUserId, isLnp, conductorId, co
 
   useEffect(() => {
     const channel = supabase.channel('train-layout-live-' + (standaloneWagonId || selectedComposition || 'all'))
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'train_wagons' }, () => { void load(); })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'train_wagons' }, payload => {
+        const row = (payload.new || payload.old) as Wagon;
+        if (!row?.id) return;
+        if (payload.eventType === 'DELETE') setWagons(previous => previous.filter(item => item.id !== row.id));
+        else setWagons(previous => [...previous.filter(item => item.id !== row.id), row]);
+      })
       .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'train_compositions' }, payload => {
         const updated = payload.new as Composition;
         if (updated?.id) setCompositions(previous => previous.map(item => item.id === updated.id ? { ...item, direction: updated.direction, title: updated.title } : item));
@@ -213,11 +219,6 @@ export default function TrainComposition({ currentUserId, isLnp, conductorId, co
       <div className="section-heading"><div><span className="pill">ЛИЧНАЯ СХЕМА ВАГОНА</span><h2>Вагон № {wagon.wagon_number}</h2><p className="muted">{conductors.find(item => item.id === wagon.conductor_id)?.name || 'Проводник не назначен'} · {visibleWagons.filter(item => item.conductor_id === conductorId).length ? 'Твой вагон' : 'Просмотр ЛНП'}</p></div><a className="secondary" href={window.location.pathname}>К журналу</a></div>
       <WagonDiagram wagon={wagon} seats={seats.filter(item => item.wagon_id === wagon.id)} canEdit={isLnp || wagon.conductor_id === conductorId} onToggle={seat => void toggleSeat(wagon, seat)} onReverse={() => void updateWagon(wagon, { orientation: wagon.orientation === '6-1' ? '1-6' : '6-1' })}/>
       {error && <div className="alert error">{error}</div>}{notice && <div className="alert success">{notice}</div>}
-    {isLnp && selectedTrain && <section className="train-direction-panel">
-      <div><span className="train-wagon-kicker">НАПРАВЛЕНИЕ СОСТАВА</span><b>{trainReversed ? 'Обратное направление' : 'Основное направление'}</b><small>Переворачивает весь поезд целиком, включая порядок вагонов</small></div>
-      <button type="button" className="primary" onClick={() => void reverseTrain()}><RotateCcw size={16}/> {trainReversed ? 'Вернуть состав' : 'Повернуть весь состав'}</button>
-    </section>}
-    {visibleWagons.length > 0 && <div className="train-total-strip"><span>В составе <b>{visibleWagons.length}</b> ваг.</span><span><b>{totalOccupied}</b> занято</span><span><b>{totalSeats-totalOccupied}</b> свободно</span><span className="train-live-dot">Обновляется онлайн</span></div>}
     </div>;
   }
 
@@ -235,6 +236,11 @@ export default function TrainComposition({ currentUserId, isLnp, conductorId, co
       {compositions.length > 0 && <div className="train-share-list"><b>Персональные ссылки на вагоны</b>{wagons.filter(item => item.composition_id === selectedComposition).map(wagon => <div key={wagon.id}><span>Вагон № {wagon.wagon_number} · {conductors.find(person => person.id === wagon.conductor_id)?.name || 'не назначен'}</span><button type="button" className="secondary" onClick={() => copyLink(wagon)}><Link2 size={14}/> Скопировать ссылку</button><button type="button" className="secondary" onClick={() => window.open('?wagon=' + encodeURIComponent(wagon.id), '_blank', 'noopener,noreferrer')}>Открыть</button></div>)}</div>}
     </section>}
     {error && <div className="alert error">{error}</div>}{notice && <div className="alert success">{notice}</div>}
+    {isLnp && selectedTrain && <section className="train-direction-panel">
+      <div><span className="train-wagon-kicker">НАПРАВЛЕНИЕ СОСТАВА</span><b>{trainReversed ? 'Обратное направление' : 'Основное направление'}</b><small>Переворачивает весь поезд целиком, включая порядок вагонов</small></div>
+      <button type="button" className="primary" onClick={() => void reverseTrain()}><RotateCcw size={16}/> {trainReversed ? 'Вернуть состав' : 'Повернуть весь состав'}</button>
+    </section>}
+    {visibleWagons.length > 0 && <div className="train-total-strip"><span>В составе <b>{visibleWagons.length}</b> ваг.</span><span><b>{totalOccupied}</b> занято</span><span><b>{totalSeats-totalOccupied}</b> свободно</span><span className="train-live-dot">Обновляется онлайн</span></div>}
     {!isLnp && !visibleWagons.length && <div className="panel"><h3>Вагон ещё не назначен</h3><p className="muted">Попроси ЛНП назначить тебя на вагон — после этого здесь появится схема с местами.</p></div>}
     <div className={'train-line ' + (trainReversed ? 'is-reversed' : '')} aria-label="Состав поезда">
       {orderedWagons.map((wagon, index) => <div className="train-line-item" key={wagon.id}>
