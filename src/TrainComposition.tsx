@@ -370,7 +370,7 @@ export default function TrainComposition({currentUserId,isLnp,conductorId,conduc
             <button type="button" className="secondary icon-btn" title="Ссылка на вагон" onClick={()=>copyLink(wagon)}><Link2 size={14}/></button>
           </div>}
           <div className="train-assigned-conductors"><Users size={14}/><span>{assigned.length?assigned.sort((a,b)=>a.slot-b.slot).map(item=>conductors.find(person=>person.id===item.conductor_id)?.name||'Проводник').join(' · '):'На эту дату проводники не назначены'}</span><small>{wagon.wagon_number===3?'Штабной · бумажные билеты':wagon.wagon_number<=3?'Бумажные билеты':wagon.wagon_number<=6?'Электронные билеты':'Дополнительный'}</small></div>
-          <WagonDiagram wagon={wagon} seats={seats.filter(item=>item.wagon_id===wagon.id)} canEdit={canEditWagon(wagon)} onToggle={seat=>void toggleSeat(wagon,seat)} onReverse={()=>void updateWagon(wagon,{orientation:wagon.orientation==='6-1'?'1-6':'6-1'})} trainReversed={trainReversed}/>
+          <WagonDiagram wagon={wagon} seats={seats.filter(item=>item.wagon_id===wagon.id)} canEdit={canEditWagon(wagon)} canRotate={isLnp} onToggle={seat=>void toggleSeat(wagon,seat)} onReverse={()=>void updateWagon(wagon,{orientation:wagon.orientation==='6-1'?'1-6':'6-1'})} trainReversed={trainReversed}/>
         </div>;
       })}
     </div>
