@@ -243,6 +243,13 @@ export default function TrainComposition({currentUserId,isLnp,conductorId,conduc
     finally{setSyncing(false);}
   };
 
+  useEffect(()=>{
+    if(!isLnp||!selectedTrain||!selectedPracticeDayId||syncing)return;
+    const required=Array.from(new Set(dayAssignments.map(item=>item.wagon_no))).filter(n=>n>0);
+    const missing=required.some(number=>!wagons.some(w=>w.composition_id===selectedComposition&&w.wagon_number===number));
+    if(missing)void syncWagonsWithPractice();
+  },[isLnp,selectedTrain?.id,selectedPracticeDayId,selectedComposition,dayAssignments.length,wagons.length,syncing]);
+
   const toggleSeat=async(wagon:Wagon,seatNo:number)=>{
     if(!canEditWagon(wagon))return;
     const old=seats.find(item=>item.wagon_id===wagon.id&&item.seat_no===seatNo);
