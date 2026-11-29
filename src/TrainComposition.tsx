@@ -380,7 +380,8 @@ export function ConductorWagonLinks({conductors}:{conductors:Conductor[]}){
     let active=true;
     const loadLinks=async()=>{
       const today=todayLocal();
-      const {data:day}=await supabase.from('practice_days').select('id,practice_date').eq('practice_date',today).maybeSingle();
+      const {data:days}=await supabase.from('practice_days').select('id,practice_date').gte('practice_date',today).order('practice_date',{ascending:true}).limit(1);
+      const day=days?.[0];
       if(!day){if(active){setItems([]);setLoading(false);}return;}
       const [{data:assignments},{data:compositions}]=await Promise.all([
         supabase.from('practice_assignments').select('wagon_no,conductor_id').eq('practice_day_id',day.id),
@@ -388,7 +389,9 @@ export function ConductorWagonLinks({conductors}:{conductors:Conductor[]}){
       ]);
       const compositionId=compositions?.[0]?.id;
       if(!compositionId){if(active){setItems([]);setLoading(false);}return;}
-      const {data:wagons}=await supabase.from('train_wagons').select('id,composition_id,wagon_number,orientation,conductor_id,sort_order,inventory_number,condition_status').eq('composition_id',compositionId);
+      const {data:wagons}=await supabase.from('train_wagons')
+        .select('id,composition_id,wagon_number,orientation,conductor_id,sort_order,inventory_number,condition_status')
+        .eq('composition_id',compositionId);
       const result=(assignments||[]).flatMap(a=>{
         const wagon=(wagons||[]).find((w:any)=>w.wagon_number===a.wagon_no) as Wagon|undefined;
         const conductor=conductors.find(p=>p.id===a.conductor_id);
@@ -397,12 +400,21 @@ export function ConductorWagonLinks({conductors}:{conductors:Conductor[]}){
       if(active){setItems(result);setLoading(false);}
     };
     void loadLinks();
-    return()=>{active=false;};
+    const channel=supabase.channel('train-links-next-practice')
+      .on('postgres_changes',{event:'*',schema:'public',table:'practice_assignments'},()=>{void loadLinks();})
+      .on('postgres_changes',{event:'*',schema:'public',table:'train_wagons'},()=>{void loadLinks();})
+      .on('postgres_changes',{event:'*',schema:'public',table:'practice_days'},()=>{void loadLinks();})
+      .subscribe();
+    const timer=window.setInterval(()=>{void loadLinks();},30000);
+    return()=>{active=false;window.clearInterval(timer);void supabase.removeChannel(channel);};
   },[conductors]);
   if(loading)return <section className="panel"><div className="empty">Загружаем ссылки на вагоны…</div></section>;
-  if(!items.length)return <section className="panel train-links-panel"><h3>Ссылки на вагоны</h3><p className="muted">Ссылки появятся в день практики, когда будет создан состав и проводники будут назначены.</p></section>;
+  if(!items.length)return <section className="panel train-links-panel"><h3>Ссылки на вагоны</h3><p className="muted">Ссылки появятся после создания состава на ближайшую дату практики.</p></section>;
+  const future=items[0].date>todayLocal();
   return <section className="panel train-links-panel"><h3>Ссылки на вагоны · {formatPracticeDate(items[0].date)}</h3>
-    {items.map((item,index)=><div className="list-row" key={item.wagon.id+'-'+item.conductor.id+'-'+index}><div className="grow"><b>Вагон № {item.wagon.wagon_number} · {item.conductor.name}</b><small>{item.wagon.inventory_number?'Инв. № '+item.wagon.inventory_number:'ПВ48-051'}</small></div>
+    {future&&<p className="muted">Можно отправить ссылки заранее. Проводникам схема откроется в день их практики.</p>}
+    {items.map((item,index)=><div className="list-row" key={item.wagon.id+'-'+item.conductor.id+'-'+index}>
+      <div className="grow"><b>Вагон № {item.wagon.wagon_number} · {item.conductor.name}</b><small>{item.wagon.inventory_number?'Инв. № '+item.wagon.inventory_number:'ПВ48-051'}</small></div>
       <a className="small-btn" href={'?wagon='+encodeURIComponent(item.wagon.id)} target="_blank" rel="noreferrer">Открыть вагон</a>
       <button type="button" className="secondary icon-btn" title="Скопировать ссылку" onClick={()=>void navigator.clipboard.writeText(window.location.origin+window.location.pathname+'?wagon='+encodeURIComponent(item.wagon.id))}><Link2 size={15}/></button>
     </div>)}
