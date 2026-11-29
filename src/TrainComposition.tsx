@@ -53,8 +53,7 @@ function WagonDiagram({ wagon, seats, canEdit, canRotate, onToggle, onReverse, t
       <div className="train-wagon-rotated">
       <div className="train-upper-deck">
         <div className="train-conductor-zone">
-          <span className="train-conductor-label"><span className="train-conductor-label-text">ПРОВОДНИК</span></span>
-          <span className="train-conductor-symbol">×</span>
+          <span className="train-conductor-symbol" aria-label="Место проводника" title="Место проводника">×</span>
         </div>
         <div className="train-upper-seats">
           <div className="train-seat-row">{TOP_A.map(seat)}</div>
