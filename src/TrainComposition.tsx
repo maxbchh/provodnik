@@ -69,6 +69,7 @@ function WagonDiagram({ wagon, seats, canEdit, canRotate, onToggle, onReverse, t
         <div className="train-seat-row train-lower-bottom">{BOTTOM_B.map(seat)}</div>
       </div>
       </div>
+      </div>
     </div>
     <div className="train-wagon-legend">
       <span><i className="train-legend-free"/> Свободно</span>
