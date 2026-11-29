@@ -43,7 +43,7 @@ function WagonDiagram({ wagon, seats, canEdit, onToggle, onReverse, trainReverse
   return <section className="train-wagon-card">
     <div className="train-wagon-head">
       <div className="train-wagon-title"><span className="train-wagon-kicker">ПВ48-051 · {kind}</span><strong>Вагон № {wagon.wagon_number}</strong>
-        <small>{wagon.inventory_number ? 'Инв. № '+wagon.inventory_number : 'Инвентарный номер не указан'} · {wagon.condition_status||'эксплуатируется'}</small>
+        <small>{wagon.inventory_number ? 'Инв. № '+wagon.inventory_number : 'Инвентарный номер не указан'}</small><span className={'train-wagon-condition '+(wagon.condition_status==='эксплуатируется'?'is-active':wagon.condition_status==='ремонт'?'is-repair':'is-inactive')}>{wagon.condition_status||'эксплуатируется'}</span>
       </div>
       <div className="train-wagon-live"><b>{occupied.size}</b><span>занято</span><i/><b>{free}</b><span>свободно</span></div>
       {canEdit && <button type="button" className="secondary train-reverse" onClick={onReverse}><RotateCcw size={14}/> Повернуть вагон</button>}
