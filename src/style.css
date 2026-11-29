@@ -1220,3 +1220,61 @@ input[type=file]{padding:9px;background:#fbfcfe}
   .train-inventory-list{grid-template-columns:1fr}
   .train-inventory-row{padding:7px 8px}
 }
+
+
+/* Rotate the complete PV48-051 plan into a portrait wagon, not a left/right mirror. */
+.train-wagon-portrait{
+  width:100%;
+  max-width:460px;
+  aspect-ratio:0.78;
+  position:relative;
+  margin:0 auto;
+  overflow:hidden;
+}
+.train-wagon-layout.train-wagon-horizontal{
+  position:absolute !important;
+  inset:0 auto auto 0;
+  width:100% !important;
+  height:100% !important;
+  max-width:none !important;
+  margin:0 !important;
+  overflow:visible !important;
+  border:0 !important;
+  border-radius:0 !important;
+  background:transparent !important;
+  box-shadow:none !important;
+}
+.train-wagon-horizontal .train-wagon-rotated{
+  position:absolute;
+  left:50%;
+  top:50%;
+  display:flex;
+  flex-direction:column;
+  width:128.2052%;
+  height:78%;
+  border:2px solid #202d3f;
+  border-radius:9px;
+  overflow:hidden;
+  background:#fff;
+  box-shadow:none;
+  transform:translate(-50%,-50%) rotate(90deg);
+  transform-origin:center center;
+  transition:transform .18s ease;
+}
+.train-wagon-horizontal.is-flipped .train-wagon-rotated{
+  transform:translate(-50%,-50%) rotate(-90deg);
+}
+.train-wagon-horizontal .train-upper-deck{flex:0 0 36%;min-height:0}
+.train-wagon-horizontal .train-window-deck{flex:0 0 28%;min-height:0}
+.train-wagon-horizontal .train-lower-deck{flex:1 1 36%;min-height:0}
+.train-wagon-horizontal .train-upper-deck,
+.train-wagon-horizontal .train-window-deck,
+.train-wagon-horizontal .train-lower-deck{transform:none !important}
+@media(max-width:620px){
+  .train-wagon-portrait{
+    width:min(100%,390px);
+    max-width:390px;
+    aspect-ratio:.78;
+  }
+  .train-wagon-horizontal .train-wagon-rotated{border-radius:8px}
+}
