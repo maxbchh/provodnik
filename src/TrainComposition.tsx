@@ -313,8 +313,11 @@ export default function TrainComposition({currentUserId,isLnp,conductorId,conduc
 
   if(standaloneWagonId){
     const wagon=wagons.find(item=>item.id===standaloneWagonId);
+    const linkedComposition=wagons.find(item=>item.id===standaloneWagonId)?.composition_id;
+    const wagonPracticeDay=compositions.find(item=>item.id===linkedComposition)?.practice_day_id;
     const allowed=isLnp||!!wagon&&dayAssignments.some(item=>item.wagon_no===wagon.wagon_number&&item.conductor_id===conductorId);
-    if(!wagon||!allowed||(!isLnp&&!currentDay))return <div className="panel"><h3>Схема вагона пока недоступна</h3><p className="muted">Личная ссылка работает для назначенного проводника в день практики. Проверь назначение в журнале практики.</p></div>;
+    const isActivePractice=!!activeDayId&&wagonPracticeDay===activeDayId;
+    if(!wagon||!allowed||!isActivePractice)return <div className="panel"><h3>Схема вагона пока недоступна</h3><p className="muted">Ссылка действует только в дату практики, к которой привязан вагон. После окончания даты схема закрывается автоматически.</p></div>;
     return <div className="train-page">
       <div className="section-heading"><div><span className="pill">ЛИЧНАЯ СХЕМА ВАГОНА</span><h2>Вагон № {wagon.wagon_number}</h2><p className="muted">{formatPracticeDate(currentDay?.practice_date||selectedDay?.practice_date||today)} · {conductors.find(item=>item.id===conductorId)?.name||'Просмотр ЛНП'}</p></div><a className="secondary" href={window.location.pathname}>К журналу</a></div>
       <WagonDiagram wagon={wagon} seats={seats.filter(item=>item.wagon_id===wagon.id)} canEdit={canEditWagon(wagon)} onToggle={seat=>void toggleSeat(wagon,seat)} onReverse={()=>void updateWagon(wagon,{orientation:wagon.orientation==='6-1'?'1-6':'6-1'})}/>
