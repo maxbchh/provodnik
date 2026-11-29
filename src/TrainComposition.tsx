@@ -46,9 +46,11 @@ function WagonDiagram({ wagon, seats, canEdit, canRotate, onToggle, onReverse, t
         <span className={'train-wagon-condition '+(wagon.condition_status==='эксплуатируется'?'is-active':wagon.condition_status==='ремонт'?'is-repair':'is-inactive')}>{wagon.condition_status||'эксплуатируется'}</span>
       </div>
       <div className="train-wagon-live"><b>{occupied.size}</b><span>занято</span><i/><b>{free}</b><span>свободно</span></div>
-      {canRotate&&<button type="button" className="secondary train-reverse-icon" onClick={onReverse} title="Повернуть рассадку вагона на 180°" aria-label="Повернуть рассадку вагона"><RotateCcw size={15}/></button>}
+      {canRotate&&<button type="button" className="secondary train-reverse-icon" onClick={onReverse} title="Развернуть вагон: верх ↔ низ" aria-label="Развернуть вагон сверху вниз"><RotateCcw size={15}/></button>}
     </div>
-    <div className={'train-wagon-layout train-wagon-horizontal '+(flipped?'is-flipped':'')}>
+    <div className="train-wagon-portrait">
+      <div className={'train-wagon-layout train-wagon-horizontal '+(flipped?'is-flipped':'')}>
+      <div className="train-wagon-rotated">
       <div className="train-upper-deck">
         <div className="train-conductor-zone">
           <span className="train-conductor-label">ПРОВОДНИК</span>
@@ -65,6 +67,7 @@ function WagonDiagram({ wagon, seats, canEdit, canRotate, onToggle, onReverse, t
       <div className="train-lower-deck">
         <div className="train-seat-row train-lower-top">{BOTTOM_A.map(seat)}<span className="train-seat-empty" aria-hidden="true"/></div>
         <div className="train-seat-row train-lower-bottom">{BOTTOM_B.map(seat)}</div>
+      </div>
       </div>
     </div>
     <div className="train-wagon-legend">
