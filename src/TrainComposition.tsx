@@ -172,11 +172,12 @@ export default function TrainComposition({currentUserId,isLnp,conductorId,conduc
   const canEditWagon=(wagon:Wagon)=>wagon.condition_status==='эксплуатируется'&&(isLnp||dayAssignments.some(item=>item.wagon_no===wagon.wagon_number&&item.conductor_id===conductorId));
 
   useEffect(()=>{
-    if(!isLnp||!selectedPracticeDayId)return;
-    const match=compositions.find(item=>item.practice_day_id===selectedPracticeDayId);
-    if(match){setSelectedComposition(match.id);setCompositionTitle(match.title);}
+    const targetDayId=isLnp?selectedPracticeDayId:(currentDay?.id||'');
+    if(!targetDayId){setSelectedComposition('');return;}
+    const match=compositions.find(item=>item.practice_day_id===targetDayId);
+    if(match){setSelectedComposition(match.id);if(isLnp)setCompositionTitle(match.title);}
     else setSelectedComposition('');
-  },[selectedPracticeDayId,isLnp,compositions]);
+  },[selectedPracticeDayId,isLnp,compositions,currentDay?.id]);
 
   const reverseTrain=async()=>{
     if(!selectedTrain||!isLnp)return;
