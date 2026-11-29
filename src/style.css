@@ -1278,3 +1278,16 @@ input[type=file]{padding:9px;background:#fbfcfe}
   }
   .train-wagon-horizontal .train-wagon-rotated{border-radius:8px}
 }
+
+
+/* Keep the portrait frame fixed in place; only the drawing turns end-for-end. */
+.train-wagon-layout.train-wagon-horizontal,
+.train-wagon-layout.train-wagon-horizontal.is-flipped{
+  transform:none !important;
+}
+.train-wagon-layout.train-wagon-horizontal.is-flipped>.train-wagon-rotated{
+  transform:translate(-50%,-50%) rotate(-90deg) !important;
+}
+.train-wagon-layout.train-wagon-horizontal:not(.is-flipped)>.train-wagon-rotated{
+  transform:translate(-50%,-50%) rotate(90deg) !important;
+}
