@@ -370,7 +370,7 @@ export default function App(){
      setDb(previous=>({...previous,grades:previous.grades.filter(g=>!(g.studentId===studentId&&g.lessonId===lessonId))}));
      setSelectedCell(null);flash('Ячейка очищена');return;
     }
-    const numericGrade=/^(?:[1-9](?:\\.\\d{1,2})?|10(?:\\.0{1,2})?)$/.test(normalized);
+    const numericGrade=/^(?:[1-9](?:\.\d{1,2})?|10(?:\.0{1,2})?)$/.test(normalized);
     const allowed=normalized===''||normalized==='Н'||normalized==='—'||normalized==='ЗАЧ'||normalized==='НЕЗАЧ'||numericGrade;
     if(!allowed|| (numericGrade&&(Number(normalized)<1||Number(normalized)>10)))throw new Error('Введи оценку от 1 до 10, включая дробную (например, 8,5), или выбери «Н», «—», «Зач» или «Незач».');
     const storedValue=normalized===''?'—':normalized==='ЗАЧ'?'Зач':normalized==='НЕЗАЧ'?'Незач':normalized;
