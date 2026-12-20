@@ -112,7 +112,7 @@ export default function App(){
  }),[db.users,db.metricRatings,db.grades,db.attendance]);
  const documentPeople=db.users;
  const journalPeople=people;
- const journalGradeIndex=useMemo(()=>new Map(db.grades.filter(g=>g.lessonId).map(g=>[g.studentId+'|'+g.lessonId,g])),[db.grades]);
+ const journalGradeIndex=useMemo(()=>new Map<string,Grade>(db.grades.filter(g=>g.lessonId).map(g=>[g.studentId+'|'+g.lessonId,g] as const)),[db.grades]);
  const canUseModeratorChat=profile?.role==='lnp';
  async function loadCloudData(userId:string){
   const [pr,cr,lr,mr,hr,ar,dr,dcr,nr]=await Promise.all([
