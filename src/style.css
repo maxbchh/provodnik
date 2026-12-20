@@ -1332,3 +1332,29 @@ input[type=file]{padding:9px;background:#fbfcfe}
 .fractional-grade-label{margin:8px 0 14px}
 .fractional-grade-label input{width:100%;min-height:42px;font-size:16px;font-weight:650;letter-spacing:.02em}
 .grade-comment-input{min-height:110px;resize:vertical;font-size:14px;line-height:1.55}
+
+
+/* Journal polish: stable compact grid, readable headers and keyboard editing */
+.grade-table-wrap{border-color:#e1e7ef;background:#fff;overscroll-behavior-x:contain}
+.grade-table{border-spacing:0}
+.grade-table thead th{line-height:1.25;vertical-align:bottom;border-bottom:1px solid #dfe6ef}
+.grade-table thead th:first-child{position:sticky;left:0;z-index:6;background:#f3f5f7}
+.grade-table tbody th{position:sticky;left:0;z-index:3;box-shadow:1px 0 0 #e8edf3;background:#fff}
+.grade-table tbody tr:nth-child(even):not(.homework-row) th{background:#fbfcfe}
+.grade-table tbody tr:nth-child(even):not(.homework-row) td{background:#fcfdff}
+.grade-table tbody td .matrix-cell{font-variant-numeric:tabular-nums;transition:background .12s ease,color .12s ease}
+.grade-table tbody td .matrix-cell:focus-visible{outline:2px solid #6d9fd8;outline-offset:-3px;background:#eaf2ff}
+.grade-table tbody td .matrix-cell.matrix-filled{background:#edf4ff;color:#267b59;font-weight:750}
+.grade-table tbody td .matrix-cell.matrix-absent{background:#fff0f1;color:#c24b59;font-weight:750}
+.grade-table .summary-cell{font-variant-numeric:tabular-nums;font-weight:750;background:#f7f9fc;white-space:nowrap}
+.grade-table .homework-row th{position:sticky;left:0;z-index:3;background:#fffaf0;border-top:2px solid #e8d89e}
+.grade-table .homework-row td{background:#fffdf7;border-top:2px solid #e8d89e}
+.grade-modal{max-height:min(88vh,760px);overflow-y:auto;overscroll-behavior:contain}
+.fractional-grade-label input:focus{border-color:#6d9fd8;box-shadow:0 0 0 3px #6d9fd81c;outline:0}
+@media(max-width:850px){
+ .grade-table-wrap{border-radius:9px;scrollbar-width:thin}
+ .grade-table thead th:first-child{left:0;z-index:7}
+ .grade-table tbody th{left:0;z-index:4}
+ .grade-table tbody td .matrix-cell{min-width:52px}
+ .grade-modal{padding:18px}
+}
