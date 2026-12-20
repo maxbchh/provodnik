@@ -383,7 +383,7 @@ export default function App(){
      :await supabase.from('marks').insert(markPayload).select('id,conductor_id,lesson_id,value,points_value,points_grade,comment,updated_at').single();
     const {data,error}=markWrite;
     if(error)throw error;
-    savedGrade={id:data.id,studentId:data.conductor_id,lessonId:data.lesson_id,subject:db.lessons.find(l=>l.id===lessonId)?.title||'Занятие',score:String(data.points_value),mark:'points',pointsGrade:Number(data.points_grade),comment:data.comment||'',date:data.updated_at||dateNow()};
+    savedGrade={id:data.id,studentId:data.conductor_id,lessonId:data.lesson_id,subject:db.lessons.find(l=>l.id===lessonId)?.title||'Занятие',score:String(data.points_value),mark:'points',pointsGrade:Number(data.points_grade),comment:'',date:data.updated_at||dateNow()};
    }else{
     const normalized=cellValue.trim().replace(',','.').toUpperCase();
     if(normalized===''){
@@ -403,7 +403,7 @@ export default function App(){
      value:storedValue,
      points_value:null,
      points_grade:null,
-     comment:cellComment.trim(),
+     comment:'',
      created_by:current||null,
      updated_at:dateNow()
     };
@@ -524,4 +524,4 @@ function GradeValue({value,mark='grade',colorGrade}:{value:string|number|null;ma
  if(Number.isFinite(numeric)&&text.trim()!=='')return <span className={color(colorGrade??numeric)}>{text}</span>;
  return <span className="grade-neutral">{text}</span>;
 }
-function GradeList({items,people,editable=false,onEdit,onDelete}:{items:Grade[];people:User[];editable?:boolean;onEdit?:(g:Grade)=>void;onDelete?:(id:string)=>void}){return <>{items.map(g=><div className="list-row" key={g.id}><div className="grow"><b>{people.find(p=>p.id===g.studentId)?.name||g.subject}</b><small>{g.subject} · {niceDate(g.date)}</small>{g.mark==='points'&&<small className="points-equivalent">Эквивалент отметки: {g.pointsGrade}</small>}{g.comment&&<small className="grade-comment">Комментарий: {g.comment}</small>}</div><span className="grade grade-rendered"><GradeValue value={g.mark==='Н'?'Н':g.mark==='points'?String(g.score)+' баллов':g.score} mark={g.mark} colorGrade={g.pointsGrade}/></span>{editable&&<Actions onEdit={()=>onEdit?.(g)} onDelete={()=>onDelete?.(g.id)}/>}</div>)}{!items.length&&<Empty text="Оценок пока нет"/>}</>}
+function GradeList({items,people,editable=false,onEdit,onDelete}:{items:Grade[];people:User[];editable?:boolean;onEdit?:(g:Grade)=>void;onDelete?:(id:string)=>void}){return <>{items.map(g=><div className="list-row" key={g.id}><div className="grow"><b>{people.find(p=>p.id===g.studentId)?.name||g.subject}</b><small>{g.subject} · {niceDate(g.date)}</small>{g.mark==='points'&&<small className="points-equivalent">Эквивалент отметки: {g.pointsGrade}</small>}</div><span className="grade grade-rendered"><GradeValue value={g.mark==='Н'?'Н':g.mark==='points'?String(g.score)+' баллов':g.score} mark={g.mark} colorGrade={g.pointsGrade}/></span>{editable&&<Actions onEdit={()=>onEdit?.(g)} onDelete={()=>onDelete?.(g.id)}/>}</div>)}{!items.length&&<Empty text="Оценок пока нет"/>}</>}
