@@ -122,7 +122,7 @@ export default function App(){
    const values=marks.filter(g=>(g.mark==='grade'||g.mark==='points')&&g.score!==null&&g.score!=='').map(g=>{
     if(g.mark==='points')return g.pointsGrade!==null&&g.pointsGrade!==undefined?Number(g.pointsGrade):null;
     const value=String(g.score).trim().replace(',','.').replace('/', '.');
-    return /^\\d+(\\.\\d+)?$/.test(value)?Number(value):null;
+    return /^\d+(\.\d+)?$/.test(value)?Number(value):null;
    }).filter((value):value is number=>value!==null&&Number.isFinite(value));
    result.set(person.id,{average:values.length?(values.reduce((sum,value)=>sum+value,0)/values.length).toFixed(2):'—',absences:marks.filter(g=>g.mark==='Н').length});
   }
