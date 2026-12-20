@@ -389,7 +389,7 @@ export default function App(){
     const gradeInput=normalized.replace('/', '.');
     const numericGrade=/^(?:[1-9](?:\.\d{1,2})?|10(?:\.0{1,2})?)$/.test(gradeInput);
     const allowed=normalized===''||normalized==='Н'||normalized==='—'||normalized==='ЗАЧ'||normalized==='НЕЗАЧ'||numericGrade;
-    if(!allowed|| (numericGrade&&(Number(gradeInput)<1||Number(gradeInput)>10)))throw new Error('Введи оценку от 1 до 10, включая дробную (например, 8,5), или выбери «Н», «—», «Зач» или «Незач».');
+    if(!allowed|| (numericGrade&&(Number(gradeInput)<1||Number(gradeInput)>10)))throw new Error('Введи оценку от 1 до 10, включая дробную (например, 8,5 или 8/5), или выбери «Н», «—», «Зач» или «Незач».');
     const storedValue=normalized===''?'—':normalized==='ЗАЧ'?'Зач':normalized==='НЕЗАЧ'?'Незач':numericGrade?gradeInput:normalized;
     const {data,error}=await supabase.from('marks').upsert({
      conductor_id:studentId,
