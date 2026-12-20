@@ -366,7 +366,7 @@ export default function App(){
     const grade=Number(pointsGrade);
     if(!raw||!Number.isFinite(value)||value<0)throw new Error('Введи количество баллов — ноль или положительное число.');
     if(!Number.isInteger(grade)||grade<1||grade>10)throw new Error('Выбери отметку от 1 до 10, соответствующую баллам.');
-    const {data,error}=await supabase.from('marks').upsert({
+    const markPayload={
      conductor_id:studentId,
      lesson_id:lessonId,
      value:raw,
@@ -375,7 +375,13 @@ export default function App(){
      comment:cellComment.trim(),
      created_by:current||null,
      updated_at:dateNow()
-    },{onConflict:'conductor_id,lesson_id'}).select('id,conductor_id,lesson_id,value,points_value,points_grade,comment,updated_at').single();
+    };
+    const {data:existingMark,error:lookupError}=await supabase.from('marks').select('id').eq('conductor_id',studentId).eq('lesson_id',lessonId).maybeSingle();
+    if(lookupError)throw lookupError;
+    const markWrite=existingMark
+     ?await supabase.from('marks').update(markPayload).eq('id',existingMark.id).select('id,conductor_id,lesson_id,value,points_value,points_grade,comment,updated_at').single()
+     :await supabase.from('marks').insert(markPayload).select('id,conductor_id,lesson_id,value,points_value,points_grade,comment,updated_at').single();
+    const {data,error}=markWrite;
     if(error)throw error;
     savedGrade={id:data.id,studentId:data.conductor_id,lessonId:data.lesson_id,subject:db.lessons.find(l=>l.id===lessonId)?.title||'Занятие',score:String(data.points_value),mark:'points',pointsGrade:Number(data.points_grade),comment:data.comment||'',date:data.updated_at||dateNow()};
    }else{
@@ -391,7 +397,7 @@ export default function App(){
     const allowed=normalized===''||normalized==='Н'||normalized==='—'||normalized==='ЗАЧ'||normalized==='НЕЗАЧ'||numericGrade;
     if(!allowed|| (numericGrade&&(Number(gradeInput)<1||Number(gradeInput)>10)))throw new Error('Введи оценку от 1 до 10, включая дробную (например, 8,5 или 8/5), или выбери «Н», «—», «Зач» или «Незач».');
     const storedValue=normalized===''?'—':normalized==='ЗАЧ'?'Зач':normalized==='НЕЗАЧ'?'Незач':numericGrade?gradeInput:normalized;
-    const {data,error}=await supabase.from('marks').upsert({
+    const markPayload={
      conductor_id:studentId,
      lesson_id:lessonId,
      value:storedValue,
@@ -400,7 +406,13 @@ export default function App(){
      comment:cellComment.trim(),
      created_by:current||null,
      updated_at:dateNow()
-    },{onConflict:'conductor_id,lesson_id'}).select('id,conductor_id,lesson_id,value,points_value,points_grade,comment,updated_at').single();
+    };
+    const {data:existingMark,error:lookupError}=await supabase.from('marks').select('id').eq('conductor_id',studentId).eq('lesson_id',lessonId).maybeSingle();
+    if(lookupError)throw lookupError;
+    const markWrite=existingMark
+     ?await supabase.from('marks').update(markPayload).eq('id',existingMark.id).select('id,conductor_id,lesson_id,value,points_value,points_grade,comment,updated_at').single()
+     :await supabase.from('marks').insert(markPayload).select('id,conductor_id,lesson_id,value,points_value,points_grade,comment,updated_at').single();
+    const {data,error}=markWrite;
     if(error)throw error;
     const value=data.value;
     savedGrade={
