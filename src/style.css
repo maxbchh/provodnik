@@ -1358,3 +1358,25 @@ input[type=file]{padding:9px;background:#fbfcfe}
  .grade-table tbody td .matrix-cell{min-width:52px}
  .grade-modal{padding:18px}
 }
+
+
+/* Fix compressed journal columns: never squeeze lesson cells into unreadable slivers. */
+.grade-table-wrap{width:100%;max-width:100%;overflow-x:auto!important;overflow-y:visible;overscroll-behavior-x:contain; scrollbar-width:thin}
+.grade-table{width:max-content!important;min-width:100%!important;table-layout:auto!important;border-collapse:separate;border-spacing:0}
+.grade-table thead th:not(:first-child):not(:nth-last-child(-n+2)),
+.grade-table tbody td:not(.summary-cell){width:86px;min-width:86px!important;max-width:150px;padding-left:4px;padding-right:4px}
+.grade-table thead th:not(:first-child):not(:nth-last-child(-n+2)){white-space:normal;overflow-wrap:anywhere;vertical-align:bottom}
+.grade-table thead th:not(:first-child):not(:nth-last-child(-n+2)) span{display:block;white-space:normal;overflow-wrap:anywhere;max-width:none;line-height:1.2}
+.grade-table tbody td:not(.summary-cell){height:auto;min-height:48px;vertical-align:middle}
+.grade-table tbody td .matrix-cell-wrap{width:100%;min-width:76px;max-width:140px}
+.grade-table tbody td .matrix-cell-wrap .matrix-cell{width:100%;min-width:0;white-space:normal;overflow-wrap:anywhere;padding:4px 3px}
+.grade-table thead th:first-child,.grade-table tbody th{position:sticky;left:0;z-index:5;width:155px;min-width:155px;max-width:155px}
+.grade-table thead th:nth-last-child(-n+2),.grade-table tbody td.summary-cell{width:76px;min-width:76px;max-width:76px;white-space:nowrap}
+.grade-table .homework-row td:not(.summary-cell){min-width:86px!important;width:86px}
+.grade-table .homework-row .homework-cell{min-width:76px;width:100%}
+.grade-table .homework-row .homework-entry{white-space:normal;overflow-wrap:anywhere}
+@media(max-width:850px){
+ .grade-table{min-width:max-content!important}
+ .grade-table thead th:not(:first-child):not(:nth-last-child(-n+2)),.grade-table tbody td:not(.summary-cell){min-width:78px!important;width:78px}
+ .grade-table thead th:first-child,.grade-table tbody th{min-width:140px;width:140px;max-width:140px}
+}
