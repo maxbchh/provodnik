@@ -97,6 +97,7 @@ export default function PracticeAssignments({
     else {
       setNotice('Дата практики добавлена');
       await reload();
+      window.dispatchEvent(new Event('practice-days-updated'));
     }
     setSaving(false);
   };
@@ -113,6 +114,7 @@ export default function PracticeAssignments({
     setDays(previous => previous.filter(item => item.id !== day.id));
     setAssignments(previous => previous.filter(item => item.practice_day_id !== day.id));
     setNotice('Дата и назначения удалены');
+    window.dispatchEvent(new Event('practice-days-updated'));
   };
 
   const saveAssignment = async (dayId: string, wagonNo: number, slot: number, conductorId: string) => {
