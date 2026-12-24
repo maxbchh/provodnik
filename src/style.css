@@ -1388,3 +1388,104 @@ input[type=file]{padding:9px;background:#fbfcfe}
 .journal-average-note{font-size:11px;color:#7c8796;margin:0 0 12px}
 .grade-column-tools-bottom input[type=date]{max-width:190px}
 @media(max-width:620px){.journal-section-switch{width:100%}.journal-section-switch button{flex:1;padding:10px 7px;font-size:11px}.grade-column-tools-bottom input[type=date]{max-width:none}}
+
+
+/* Mobile journal: show the complete grade matrix without horizontal scrolling. */
+@media(max-width:620px){
+  .grade-table-wrap{
+    width:100%!important;
+    max-width:100%!important;
+    overflow-x:hidden!important;
+    overflow-y:visible;
+    padding:0!important;
+    border-radius:8px;
+  }
+  .grade-table{
+    width:100%!important;
+    min-width:0!important;
+    max-width:100%!important;
+    table-layout:fixed!important;
+    border-collapse:collapse!important;
+  }
+  .grade-table thead th:first-child,
+  .grade-table tbody th{
+    position:sticky;
+    left:0;
+    width:88px!important;
+    min-width:88px!important;
+    max-width:88px!important;
+    padding:4px 3px!important;
+    white-space:normal!important;
+    overflow-wrap:anywhere;
+    font-size:9px!important;
+  }
+  .grade-table thead th:not(:first-child):not(:nth-last-child(-n+3)),
+  .grade-table tbody td:not(.summary-cell){
+    width:auto!important;
+    min-width:0!important;
+    max-width:none!important;
+    padding:3px 1px!important;
+    font-size:8px!important;
+    overflow:hidden;
+  }
+  .grade-table thead th:not(:first-child):not(:nth-last-child(-n+3)) span{
+    display:block;
+    max-width:100%;
+    overflow:hidden;
+    white-space:nowrap!important;
+    text-overflow:clip;
+    font-size:9px!important;
+    line-height:1.15;
+    text-align:center;
+  }
+  .grade-table thead th:not(:first-child):not(:nth-last-child(-n+3)) small{
+    display:none!important;
+  }
+  .grade-table thead th:nth-last-child(-n+3),
+  .grade-table tbody td.summary-cell{
+    width:38px!important;
+    min-width:38px!important;
+    max-width:38px!important;
+    padding:3px 1px!important;
+    white-space:normal!important;
+    overflow-wrap:anywhere;
+    text-align:center;
+    font-size:8px!important;
+  }
+  .grade-table tbody td{
+    height:34px!important;
+    min-width:0!important;
+  }
+  .grade-table tbody td .matrix-cell-wrap{
+    width:100%!important;
+    min-width:0!important;
+    max-width:none!important;
+  }
+  .grade-table tbody td .matrix-cell-wrap .matrix-cell{
+    width:100%!important;
+    min-width:0!important;
+    min-height:32px!important;
+    height:32px!important;
+    padding:1px!important;
+    font-size:10px!important;
+    line-height:1!important;
+  }
+  .grade-table .student-cell{
+    gap:3px!important;
+    min-width:0!important;
+    font-size:9px!important;
+    line-height:1.15;
+  }
+  .grade-table .student-cell .avatar{
+    display:none!important;
+  }
+  .grade-table .homework-row{
+    display:none!important;
+  }
+  .grade-table thead th:first-child{
+    z-index:8;
+  }
+  .grade-table tbody th{
+    z-index:4;
+  }
+}
