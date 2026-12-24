@@ -198,7 +198,7 @@ export default function App(){
   const init=async()=>{const diaryId=new URLSearchParams(window.location.search).get('diary');if(diaryId){try{const {data,error}=await supabase.rpc('get_public_diary',{p_conductor_id:diaryId});if(error)throw error;setPublicDiary(data as PublicDiaryData);}catch(e){setPublicDiaryError((e as Error).message||'Дневник не найден');}setLoading(false);return;}const {data:{session}}=await supabase.auth.getSession();if(!alive)return;if(session){setCurrent(session.user.id);try{await loadCloudData(session.user.id);}catch(e){setError((e as Error).message);}}setLoading(false);};
   void init();
   const {data:{subscription}}=supabase.auth.onAuthStateChange((_event,session)=>{if(session){setCurrent(session.user.id);window.setTimeout(()=>{void loadCloudData(session.user.id).catch(e=>setError((e as Error).message));},0);}else{setCurrent('');setProfile(null);setAdminProfiles([]);setIsPrimaryLnp(false);setDb(blank);setLoading(false);}});
-  const refreshPracticeJournal=()=>{if(current)void loadCloudData(current).catch(e=>setError((e as Error).message));};
+  const refreshPracticeJournal=async()=>{const {data:{session}}=await supabase.auth.getSession();if(session)void loadCloudData(session.user.id).catch(e=>setError((e as Error).message));};
   window.addEventListener('practice-days-updated',refreshPracticeJournal);
   return()=>{alive=false;subscription.unsubscribe();window.removeEventListener('practice-days-updated',refreshPracticeJournal);};
  },[]);
