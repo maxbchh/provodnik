@@ -1380,3 +1380,11 @@ input[type=file]{padding:9px;background:#fbfcfe}
  .grade-table thead th:not(:first-child):not(:nth-last-child(-n+2)),.grade-table tbody td:not(.summary-cell){min-width:78px!important;width:78px}
  .grade-table thead th:first-child,.grade-table tbody th{min-width:140px;width:140px;max-width:140px}
 }
+
+/* Separate theory and practice journal sections */
+.journal-section-switch{display:flex;gap:8px;margin:16px 0 10px;padding:4px;background:#f1f4f8;border-radius:10px;width:max-content;max-width:100%}
+.journal-section-switch button{border:0;border-radius:7px;background:transparent;color:#667386;padding:10px 15px;font-size:12px;font-weight:700;white-space:nowrap}
+.journal-section-switch button.active{background:#fff;color:#286bb8;box-shadow:0 1px 5px #1b2a3a14}
+.journal-average-note{font-size:11px;color:#7c8796;margin:0 0 12px}
+.grade-column-tools-bottom input[type=date]{max-width:190px}
+@media(max-width:620px){.journal-section-switch{width:100%}.journal-section-switch button{flex:1;padding:10px 7px;font-size:11px}.grade-column-tools-bottom input[type=date]{max-width:none}}
