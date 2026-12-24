@@ -152,6 +152,17 @@ export default function App(){
   const failure=[pr,cr,lr,mr,hr,ar,dr,dcr,nr].find(x=>x.error);
   if(failure?.error)throw failure.error;
   const p=pr.data as CloudProfile;
+  let journalLessonRows:any[]=[...(lr.data||[])];
+  if(p.role==='lnp'){
+   const {data:practiceDays}=await supabase.from('practice_days').select('practice_date').order('practice_date',{ascending:true});
+   for(const day of practiceDays||[]){
+    const dayKey=String(day.practice_date).slice(0,10);
+    const exists=journalLessonRows.some((lesson:any)=>String(lesson.starts_at||'').slice(0,10)===dayKey&&String(lesson.details||'').startsWith(PRACTICE_MARKER));
+    if(exists)continue;
+    const {data:created}=await supabase.from('lessons').insert({title:'Практика',starts_at:dayKey+'T12:00:00',details:PRACTICE_MARKER,is_grade_column:true,is_completed:false,display_order:9999,created_by:userId}).select('*').single();
+    if(created)journalLessonRows.push(created);
+   }
+  }
   const [noticeRows, criteriaRows, metricRows] = await Promise.all([
    supabase.from('conductor_account_notes').select('conductor_id,message'),
    p.role==='lnp'?supabase.from('conductor_rating_criteria').select('id,title,sort_order').order('sort_order',{ascending:true}).order('title',{ascending:true}) : Promise.resolve({data:[],error:null}),
@@ -169,7 +180,7 @@ export default function App(){
    ratingCriteria:(criteriaRows.data||[]).map((x:any):RatingCriterion=>({id:x.id,title:x.title,sortOrder:Number(x.sort_order||0)})),
    metricRatings:(metricRows.data||[]).map((x:any):MetricRating=>({conductorId:x.conductor_id,criterionId:x.criterion_id,score:Number(x.score)})),
    grades:(mr.data||[]).map((x:any):Grade=>({id:x.id,studentId:x.conductor_id,lessonId:x.lesson_id,subject:'',score:x.points_value!==null&&x.points_value!==undefined?String(x.points_value):x.value==='Н'||x.value==='✝'?null:x.value,mark:x.points_value!==null&&x.points_value!==undefined?'points':x.value==='Н'?'Н':x.value==='✝'?'cross':x.value==='—'?'dash':x.value==='Зач'?'pass':x.value==='Незач'?'fail':'grade',pointsGrade:x.points_grade===null||x.points_grade===undefined?null:Number(x.points_grade),comment:x.comment||'',date:x.updated_at||''})),
-   lessons:(lr.data||[]).map((x:any):Lesson=>({id:x.id,title:x.title,date:x.starts_at||null,details:x.details||'',isGradeColumn:!!x.is_grade_column,isCompleted:!!x.is_completed,section:String(x.details||'').startsWith(PRACTICE_MARKER)?'practice':'theory'})),  
+   lessons:journalLessonRows.map((x:any):Lesson=>({id:x.id,title:x.title,date:x.starts_at||null,details:x.details||'',isGradeColumn:!!x.is_grade_column,isCompleted:!!x.is_completed,section:String(x.details||'').startsWith(PRACTICE_MARKER)?'practice':'theory'})),  
    tasks:(hr.data||[]).map((x:any):Task=>({id:x.id,title:x.title,details:x.details||'',due:x.due_date||'',done:false,lessonId:x.lesson_id,attachments:Array.isArray(x.attachments)?x.attachments:[]})), 
    attendance:(ar.data||[]).map((x:any):Attendance=>({id:x.id,lessonId:x.lesson_id,studentId:x.conductor_id,status:x.status})),
    documents:(dr.data||[]).map((x:any):DocRecord=>({id:x.id,studentId:x.conductor_id,brought:!!x.brought,broughtList:x.brought_list||'',issuedList:x.issued_list||'',missingList:x.missing_list||'',comment:x.comment||'',uniformIssued:!!x.uniform_issued,uniformReturned:!!x.uniform_returned,contractReceived:!!x.contract_received,uniformPickupAt:x.uniform_pickup_at||'',uniformNote:x.uniform_note||''})),
@@ -187,7 +198,9 @@ export default function App(){
   const init=async()=>{const diaryId=new URLSearchParams(window.location.search).get('diary');if(diaryId){try{const {data,error}=await supabase.rpc('get_public_diary',{p_conductor_id:diaryId});if(error)throw error;setPublicDiary(data as PublicDiaryData);}catch(e){setPublicDiaryError((e as Error).message||'Дневник не найден');}setLoading(false);return;}const {data:{session}}=await supabase.auth.getSession();if(!alive)return;if(session){setCurrent(session.user.id);try{await loadCloudData(session.user.id);}catch(e){setError((e as Error).message);}}setLoading(false);};
   void init();
   const {data:{subscription}}=supabase.auth.onAuthStateChange((_event,session)=>{if(session){setCurrent(session.user.id);window.setTimeout(()=>{void loadCloudData(session.user.id).catch(e=>setError((e as Error).message));},0);}else{setCurrent('');setProfile(null);setAdminProfiles([]);setIsPrimaryLnp(false);setDb(blank);setLoading(false);}});
-  return()=>{alive=false;subscription.unsubscribe();};
+  const refreshPracticeJournal=()=>{if(current)void loadCloudData(current).catch(e=>setError((e as Error).message));};
+  window.addEventListener('practice-days-updated',refreshPracticeJournal);
+  return()=>{alive=false;subscription.unsubscribe();window.removeEventListener('practice-days-updated',refreshPracticeJournal);};
  },[]);
  useEffect(()=>{
   if(tab!=='chat'||!current||!profile)return;
